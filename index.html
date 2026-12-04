@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Champion Rush</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Teko:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1330;--bg2:#101c44;--line:#25356b;--gold:#f2b632;--gold2:#ffd873;--tx:#eef1fb;--mu:#98a4cf;--ok:#3fcf8e;--no:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1b2d6b,var(--bg));color:var(--tx);font:16px/1.6 'Hind Siliguri',system-ui,sans-serif;min-height:100vh}
+.w{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+.hero{text-align:center;padding:24px 0 8px}.hero img{height:84px;max-width:70%;object-fit:contain}
+h1{font:700 52px/1 Teko,sans-serif;letter-spacing:.04em;margin:8px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);margin:4px 0 14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h2{font:700 24px/1.2 Teko,sans-serif;letter-spacing:.04em;color:var(--gold);margin:0 0 10px}
+ul{margin:0;padding-left:20px;color:var(--mu)}
+a.ch{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin:8px 0;border:1px solid var(--line);border-radius:10px;color:var(--tx);text-decoration:none;background:#0d1838}
+a.ch span:last-child{color:var(--bg);background:var(--gold);padding:2px 14px;border-radius:99px;font-weight:600}
+label{display:block;margin:12px 0 4px;color:var(--mu);font-size:14px}
+label.c{display:flex;gap:10px;align-items:center;color:var(--tx);font-size:16px}label.c input{width:22px;height:22px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b1536;color:var(--tx);font:inherit}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:var(--gold);color:#1a1300}
+button:disabled{opacity:.5}.full{width:100%;margin-top:18px;font-size:18px}
+#prev{width:96px;height:96px;object-fit:cover;margin-top:10px;border-radius:12px;display:none}
+.pl{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px}.pl input{margin-top:6px}.pl b{color:var(--gold2)}
+[hidden]{display:none!important}
+.err{color:var(--no);margin-top:10px;min-height:1.4em}
+.ok{text-align:center}.ok .id{font:700 44px Teko,sans-serif;color:var(--gold2);letter-spacing:.06em}
+.wa{display:block;margin-top:14px;padding:14px;border-radius:10px;background:var(--gold);color:#1a1300;font-weight:600;text-decoration:none;text-align:center}
+.me p{margin:2px 0;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sq{position:relative;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:#0d1838;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.sq img{width:64px;height:64px;object-fit:cover;border-radius:12px}.sq b{font-size:15px;word-break:break-word}
+.sq i{position:absolute;top:6px;left:10px;font:700 18px Teko,sans-serif;color:var(--gold)}.sq.e{opacity:.45;border-style:dashed}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== শুধু এই অংশটুকু পরিবর্তন করো ====== */
+const CONFIG={
+ firebase:{apiKey:"AIzaSyBzjmM1i45ywqslkOkPssD0IkHMpePlWMs",authDomain:"ps-esports-bd.firebaseapp.com",projectId:"ps-esports-bd",storageBucket:"ps-esports-bd.firebasestorage.app",messagingSenderId:"568797481149",appId:"1:568797481149:web:fb8ec14b6961c1803fcfd4"},
+ name:"CHAMPION RUSH",by:"PS ESPORTS BD",logo:"logo.png",
+ open:true,max:12,
+ showList:false,           // true করলে ১২টি পূর্ণ হওয়ার আগেই স্কোয়াডের তালিকা দেখাবে
+
+ adminWa:"8801984631328",   // তোমার WhatsApp নম্বর, দেশের কোড সহ, + ছাড়া
+
+ channels:[
+  {n:"Channel 1",u:"https://whatsapp.com/channel/XXXX1"},
+  {n:"Channel 2",u:"https://whatsapp.com/channel/XXXX2"},
+  {n:"Channel 3",u:"https://whatsapp.com/channel/XXXX3"},
+  {n:"Channel 4",u:"https://whatsapp.com/channel/XXXX4"}],
+ rules:["একটি স্কোয়াডে ৫ জন প্লেয়ার (৫ নম্বর ঐচ্ছিক)।","জমা দেওয়ার পর নাম ও UID বদলানো যাবে না।","আগে যারা রেজিস্ট্রেশন করবে তারা আগের স্লট পাবে।","মোট ১২টি স্কোয়াড নেওয়া হবে।"]
+};
+/* ========================================= */
+firebase.initializeApp(CONFIG.firebase);
+const db=firebase.firestore(),MAX=CONFIG.max,KEY='cr_reg',$=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null,list=[];try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+
+app.innerHTML=`<div class="hero"><img src="${esc(CONFIG.logo)}" alt="${esc(CONFIG.by)}" onerror="this.style.display='none'"><h1>${esc(CONFIG.name)}</h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="box"></div><div class="card" id="sqc" hidden><h2>Registered Squads <span id="cnt"></span></h2><div class="grid" id="grid"></div></div>`;
+
+db.collection('squads').onSnapshot(s=>{list=s.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);draw()},e=>{console.error(e);let n=$('#cerr');if(!n){$('#box').insertAdjacentHTML('beforebegin','<div class="card ok" id="cerr" style="border-color:var(--no)"></div>');n=$('#cerr')}n.innerHTML='<h2>সংযোগ হয়নি</h2><p>কারণ: <b>'+esc(e.code||e.message)+'</b></p>'});
+
+draw();
+if(CONFIG.firebase.apiKey.startsWith('YOUR'))$('#box').insertAdjacentHTML('beforebegin','<div class="card ok" style="border-color:var(--no)"><b>Firebase config এখনো বসানো হয়নি।</b><br>ফর্ম দেখা যাচ্ছে, কিন্তু জমা হবে না।</div>');
+function draw(){
+ $('#sqc').hidden=!(list.length>=MAX||CONFIG.showList);
+ $('#cnt').textContent=list.length+'/'+MAX;
+ $('#grid').innerHTML=Array.from({length:MAX},(_,i)=>{const s=list.find(x=>x.n==i+1);return s?`<div class="sq"><i>#${i+1}</i><img src="${esc(s.logo)}" alt=""><b>${esc(s.team)}</b></div>`:`<div class="sq e"><i>#${i+1}</i><b>খালি</b></div>`}).join('');
+ const st=me?'me':list.length>=MAX?'full':!CONFIG.open?'closed':'form',box=$('#box');
+ if(box.dataset.s===st)return;box.dataset.s=st;
+ box.innerHTML=st==='me'?meHtml():st==='form'?formHtml():`<div class="card ok"><h2>${st==='full'?'সব স্লট পূর্ণ':'রেজিস্ট্রেশন বন্ধ'}</h2></div>`;
+ if(st==='form')bindForm();
+}
+function waLink(){const t='CHAMPION RUSH\nস্লট: #'+me.slot+'\nTeam: '+me.team+'\n'+me.players.map((p,i)=>(i+1)+') '+p.n+' - '+p.u).join('\n');return 'https://wa.me/'+CONFIG.adminWa+'?text='+encodeURIComponent(t)}
+function meHtml(){return `<div class="card ok me"><h2>রেজিস্ট্রেশন Confirmed ✓</h2><div class="id">স্লট #${me.slot}</div><p><b>${esc(me.team)}</b></p>${me.players.map((p,i)=>`<p>${i+1}) ${esc(p.n)} · ${esc(p.u)}</p>`).join('')}<a class="wa" href="${waLink()}" target="_blank" rel="noopener">WhatsApp-এ Admin-কে তথ্য পাঠাও</a><p class="sub" style="margin-top:12px">এই বাটনে চেপে তথ্য পাঠাও, তাহলেই রেজিস্ট্রেশন গণ্য হবে। এই তথ্য শুধু তোমার ফোনে আছে এবং বদলানো যাবে না। একটি Screenshot নিয়ে রেখো।</p></div>`}
+function formHtml(){return `
+<div class="card"><h2>নিয়মাবলি</h2><ul>${CONFIG.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+<form id="f" novalidate>
+<div class="card"><h2>ধাপ ১: চারটি Channel Follow করো</h2>
+${CONFIG.channels.map(c=>`<a class="ch" href="${esc(c.u)}" target="_blank" rel="noopener"><span>${esc(c.n)}</span><span>Follow</span></a>`).join('')}
+<label class="c"><input type="checkbox" id="fol"> আমি চারটি Channel Follow করেছি</label></div>
+<div class="card"><h2>ধাপ ২: স্কোয়াডের তথ্য</h2>
+<label for="team">Squad / Team Name</label><input id="team" maxlength="40" autocomplete="off">
+<label for="logo">Team Logo (ছবি)</label><input id="logo" type="file" accept="image/*"><img id="prev" alt="Logo preview">
+${[1,2,3,4,5].map(n=>`<div class="pl"><b>Player ${n}${n==5?' (ঐচ্ছিক)':''}</b><input id="ign${n}" placeholder="Game Name / IGN" maxlength="40" autocomplete="off" aria-label="Player ${n} IGN"><input id="uid${n}" placeholder="Free Fire UID" inputmode="numeric" maxlength="14" autocomplete="off" aria-label="Player ${n} UID"></div>`).join('')}
+<p class="sub" style="margin:8px 0 0">Player 5 না থাকলে নাম ও UID দুটোই খালি রাখো।</p>
+<div class="err" id="err" role="alert"></div><button class="full" id="go">রেজিস্ট্রেশন জমা দাও</button></div></form>`}
+function bindForm(){
+ $('#logo').onchange=()=>{const f=$('#logo').files[0],p=$('#prev');if(f){p.src=URL.createObjectURL(f);p.style.display='block'}else p.style.display='none'};
+ $('#f').onsubmit=submit;
+}
+function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext('2d');x.fillStyle='#0b1536';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>no(new Error('img'));i.src=URL.createObjectURL(f)})}
+
+async function submit(e){
+ e.preventDefault();
+ const v=id=>$('#'+id).value.trim(),err=m=>{$('#err').textContent=m},btn=$('#go');
+ const team=v('team'),f=$('#logo').files[0],pl=[1,2,3,4,5].map(n=>({n:v('ign'+n),u:v('uid'+n)}));
+ if(!$('#fol').checked)return err('চারটি Channel Follow করে টিক দাও।');
+ if(!team)return err('Squad / Team Name দাও।');
+ if(!f||!f.type.startsWith('image/'))return err('Team Logo-র ছবি দাও।');
+ for(let i=0;i<5;i++){const p=pl[i];
+  if(i<4&&(!p.n||!p.u))return err('Player '+(i+1)+'-এর নাম ও UID দুটোই দাও।');
+  if(i==4&&(!p.n)!=(!p.u))return err('Player 5 দিলে নাম ও UID দুটোই দাও, না থাকলে দুটোই খালি রাখো।');
+  if(p.u&&!/^\d{6,14}$/.test(p.u))return err('Player '+(i+1)+'-এর UID শুধু সংখ্যা হবে (৬–১৪ অঙ্ক)।')}
+ const ps=pl.filter(p=>p.u);
+ if(new Set(ps.map(p=>p.u)).size<ps.length)return err('একই UID দুইবার দেওয়া হয়েছে।');
+ if(!confirm('ভুল থাকলে পরে বদলানো যাবে না। জমা দেবে?'))return;
+ btn.disabled=true;btn.textContent='জমা হচ্ছে...';err('');
+ try{
+  const logo=await shrink(f);let slot=0;
+  for(let t=0;t<MAX&&!slot;t++){
+   const sn=await db.collection('squads').get(),used=new Set(sn.docs.map(d=>d.id));
+   if(sn.docs.some(d=>String(d.data().team).toLowerCase()===team.toLowerCase()))throw 'team';
+   let n=1;while(used.has(String(n)))n++;
+   if(n>MAX)throw 'full';
+   try{await db.collection('squads').doc(String(n)).set({team,logo,at:Date.now()});slot=n}catch(x){if(x.code!=='permission-denied')throw x}
+  }
+  if(!slot)throw 'full';
+  me={slot,team,players:ps};try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}
+  draw();
+ }catch(x){
+  console.error(x);btn.disabled=false;btn.textContent='রেজিস্ট্রেশন জমা দাও';
+  err(x==='team'?'এই নামে আগেই স্কোয়াড আছে।':x==='full'?'সব স্লট পূর্ণ হয়ে গেছে।':'জমা হয়নি। ইন্টারনেট ও Firebase Rules দেখো।');
+ }
+}
+</script>
+</body>
+</html>
