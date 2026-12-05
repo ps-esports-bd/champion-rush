@@ -27,14 +27,28 @@ button:disabled{opacity:.5}.full{width:100%;margin-top:18px;font-size:18px}
 #prev{width:96px;height:96px;object-fit:cover;margin-top:10px;border-radius:12px;display:none}
 .pl{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px}.pl input{margin-top:6px}.pl b{color:var(--gold2)}
 [hidden]{display:none!important}
+.th{width:64px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px;display:none}
 .err{color:var(--no);margin-top:10px;min-height:1.4em}
 .ok{text-align:center}.ok .id{font:700 44px Teko,sans-serif;color:var(--gold2);letter-spacing:.06em}
 .wa{display:block;margin-top:14px;padding:14px;border-radius:10px;background:var(--gold);color:#1a1300;font-weight:600;text-decoration:none;text-align:center}
 .me p{margin:2px 0;text-align:left}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sq{position:relative;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:#0d1838;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.sq img{width:64px;height:64px;object-fit:cover;border-radius:12px}.sq b{font-size:15px;word-break:break-word}
-.sq i{position:absolute;top:6px;left:10px;font:700 18px Teko,sans-serif;color:var(--gold)}.sq.e{opacity:.45;border-style:dashed}
+.mc{background:linear-gradient(135deg,#f3e6c8,#e0cba0);color:#2a1a10;border-radius:4px;padding:10px;margin:18px 0;box-shadow:0 10px 28px #0009}
+.md{display:flex;justify-content:space-between;background:linear-gradient(90deg,#1a0f10,#5a1a12);color:#fff;padding:8px 12px;font:600 15px 'Hind Siliguri',sans-serif}.md b{color:var(--gold)}
+.mx{margin-top:12px}.ml{display:inline-block;background:#9b1c1c;color:#fff;font:700 15px Teko,sans-serif;padding:0 10px;transform:rotate(-1.5deg);letter-spacing:.04em}
+.mr{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0}.mr h3{margin:0;font:700 44px/1 Teko,sans-serif;text-transform:uppercase}.mr small{display:block;font:600 11px sans-serif;letter-spacing:.1em;text-align:right}.mr strong{font:700 34px/1 Teko,sans-serif;color:#7a1414}
+.rm{border:2px dashed #8a7a55;padding:8px 10px;font-size:14px}
+.mp{display:flex;gap:10px;margin-top:12px}.pol{flex:1;background:#fff;padding:6px 6px 8px;box-shadow:0 2px 8px #0004}.mi{aspect-ratio:4/3;background:#3a4a2a center/cover;position:relative}.mi i{position:absolute;top:3px;left:3px;background:#1a0f10;color:#fff;font:700 13px Teko,sans-serif;font-style:normal;padding:0 6px}.pol b{display:block;font:700 18px Teko,sans-serif;text-transform:uppercase}.pol span{font-size:13px;color:#7a1414}
+.gh{display:flex;justify-content:space-between;align-items:center;margin:28px 0 16px}
+.tag{display:inline-block;font:700 30px/1.1 Teko,sans-serif;background:var(--gold);color:#1a1300;padding:0 16px;transform:rotate(-2deg);letter-spacing:.03em}
+.cnt{font:700 18px Teko,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:2px 12px}
+.paper{position:relative;background:linear-gradient(135deg,#f3e6c8,#e0cba0);padding:10px;border-radius:4px;box-shadow:0 10px 28px #0009}
+.tape{position:absolute;top:-14px;right:20px;width:92px;height:26px;background:#cfd2d8b0;transform:rotate(6deg)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sq{position:relative;aspect-ratio:1;overflow:hidden;background:#1a0f10}
+.sq img{width:100%;height:100%;object-fit:cover;display:block}
+.sq b{position:absolute;left:0;right:0;bottom:0;padding:16px 3px 3px;background:linear-gradient(transparent,#000e);color:#fff;font:600 11px/1.2 'Hind Siliguri',sans-serif;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-transform:uppercase}
+.sq i{position:absolute;top:2px;left:5px;font:700 15px Teko,sans-serif;font-style:normal;color:var(--gold2);text-shadow:0 1px 3px #000}
+.sq.e{background:#d9c89f;border:1px dashed #0004}.sq.e i{color:#7a6a3f;text-shadow:none}.sq.e b{background:none;color:#7a6a3f;top:50%;bottom:auto;padding:0;transform:translateY(-50%)}
 </style>
 </head>
 <body>
@@ -47,6 +61,13 @@ const CONFIG={
  firebase:{apiKey:"AIzaSyBzjmM1i45ywqslkOkPssD0IkHMpePlWMs",authDomain:"ps-esports-bd.firebaseapp.com",projectId:"ps-esports-bd",storageBucket:"ps-esports-bd.firebasestorage.app",messagingSenderId:"568797481149",appId:"1:568797481149:web:fb8ec14b6961c1803fcfd4"},
  name:"CHAMPION RUSH",by:"PS ESPORTS BD",logo:"logo.png",
  open:true,max:12,
+ round:2,                  // নতুন করে শুরু করতে এই সংখ্যা বাড়াও (1 থেকে 2, 3...)
+ matchDate:"Thu, Dec 3",   // ম্যাচের তারিখ
+ matches:[                  // map = ম্যাপের নাম, time = সময়, img = ম্যাপের ছবির ফাইলের নাম (GitHub-এ আপলোড করা), room/pass = ম্যাচের ১০ মিনিট আগে বসাও
+  {map:"Bermuda",time:"6:00 PM",img:"",room:"",pass:""},
+  {map:"Purgatory",time:"6:30 PM",img:"",room:"",pass:""}
+ ],
+
  showList:false,           // true করলে ১২টি পূর্ণ হওয়ার আগেই স্কোয়াডের তালিকা দেখাবে
 
  adminWa:"8801984631328",   // তোমার WhatsApp নম্বর, দেশের কোড সহ, + ছাড়া
@@ -60,50 +81,86 @@ const CONFIG={
 };
 /* ========================================= */
 firebase.initializeApp(CONFIG.firebase);
-const db=firebase.firestore(),MAX=CONFIG.max,KEY='cr_reg',$=s=>document.querySelector(s),app=$('#app');
+const db=firebase.firestore(),MAX=CONFIG.max,KEY='cr_reg'+CONFIG.round,$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me=null,list=[];try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+function matchHtml(){const m=(MT&&MT.list)||CONFIG.matches;if(!m||!m.length)return '';
+ return `<div class="mc"><div class="md"><span>${esc((MT&&MT.date)||CONFIG.matchDate)}</span><b>${m.length} MATCHES</b></div>`+
+ m.map((x,i)=>`<div class="mx"><span class="ml">MATCH ${i+1} OF ${m.length}</span><div class="mr"><h3>${esc(x.map)}</h3><div><small>MATCH START TIME</small><strong>${esc(x.time)}</strong></div></div><div class="rm">${((q)=>q&&q.room?`🔓 Room ID: <b>${esc(q.room)}</b> · Password: <b>${esc(q.pass)}</b>`:'🔒 Room ID ও Password রেজিস্টার্ড স্কোয়াড ম্যাচের ১০ মিনিট আগে এখানে পাবে।')(RM&&RM.list&&RM.list[i])}</div></div>`).join('')+
+ `<div class="mp">${m.map((x,i)=>`<div class="pol"><div class="mi"${x.img?` style="background-image:url('${esc(x.img)}')"`:''}><i>M${i+1}</i></div><b>${esc(x.map)}</b><span>${esc(x.time)}</span></div>`).join('')}</div></div>`}
+let me=null,list=[],MT=null,RM=null;try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
 
-app.innerHTML=`<div class="hero"><img src="${esc(CONFIG.logo)}" alt="${esc(CONFIG.by)}" onerror="this.style.display='none'"><h1>${esc(CONFIG.name)}</h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="box"></div><div class="card" id="sqc" hidden><h2>Registered Squads <span id="cnt"></span></h2><div class="grid" id="grid"></div></div>`;
+app.innerHTML=`<div class="hero"><img src="${esc(CONFIG.logo)}" alt="${esc(CONFIG.by)}" onerror="this.style.display='none'"><h1>${esc(CONFIG.name)}</h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="mt">${matchHtml()}</div><div id="box"></div><div id="sqc" hidden><div class="gh"><span class="tag">CHAMPION RUSH</span><span class="cnt" id="cnt"></span></div><div class="paper"><i class="tape"></i><div class="grid" id="grid"></div></div></div><div id="mine"></div>`;
 
 db.collection('squads').onSnapshot(s=>{list=s.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);draw()},e=>{console.error(e);let n=$('#cerr');if(!n){$('#box').insertAdjacentHTML('beforebegin','<div class="card ok" id="cerr" style="border-color:var(--no)"></div>');n=$('#cerr')}n.innerHTML='<h2>সংযোগ হয়নি</h2><p>কারণ: <b>'+esc(e.code||e.message)+'</b></p>'});
 
 draw();
 if(CONFIG.firebase.apiKey.startsWith('YOUR'))$('#box').insertAdjacentHTML('beforebegin','<div class="card ok" style="border-color:var(--no)"><b>Firebase config এখনো বসানো হয়নি।</b><br>ফর্ম দেখা যাচ্ছে, কিন্তু জমা হবে না।</div>');
+function drawMt(){$('#mt').innerHTML=matchHtml()}
+db.doc('site/matches').onSnapshot(q=>{MT=q.exists?q.data():null;drawMt()},e=>console.error(e));
+let unRoom=null;
+db.doc('site/reset').onSnapshot(q=>{if(q.exists&&me&&(me.t||0)<q.data().at){me=null;try{localStorage.removeItem(KEY)}catch(_){}if(unRoom){unRoom();unRoom=null}RM=null;$('#box').dataset.s='';$('#mine').innerHTML='';draw();drawMt()}},e=>console.error(e));
+async function watchRoom(){if(!me||!me.k||unRoom)return;const h=(await sha(CONFIG.round+':'+me.k)).slice(0,40);unRoom=db.doc('rooms/'+h).onSnapshot(q=>{RM=q.exists?q.data():null;drawMt()},e=>console.error(e))}
 function draw(){
  $('#sqc').hidden=!(list.length>=MAX||CONFIG.showList);
- $('#cnt').textContent=list.length+'/'+MAX;
+ $('#cnt').textContent=(list.length>=MAX?MAX:list.length+'/'+MAX)+' TEAMS';
  $('#grid').innerHTML=Array.from({length:MAX},(_,i)=>{const s=list.find(x=>x.n==i+1);return s?`<div class="sq"><i>#${i+1}</i><img src="${esc(s.logo)}" alt=""><b>${esc(s.team)}</b></div>`:`<div class="sq e"><i>#${i+1}</i><b>খালি</b></div>`}).join('');
  const st=me?'me':list.length>=MAX?'full':!CONFIG.open?'closed':'form',box=$('#box');
  if(box.dataset.s===st)return;box.dataset.s=st;
- box.innerHTML=st==='me'?meHtml():st==='form'?formHtml():`<div class="card ok"><h2>${st==='full'?'সব স্লট পূর্ণ':'রেজিস্ট্রেশন বন্ধ'}</h2></div>`;
+ box.innerHTML=st==='me'?'':st==='form'?formHtml():`<div class="card ok"><h2>${st==='full'?'সব স্লট পূর্ণ':'রেজিস্ট্রেশন বন্ধ'}</h2></div>`;
+ $('#mine').innerHTML=st==='me'?meHtml():'';
  if(st==='form')bindForm();
+ if(st==='me'&&$('#shr'))$('#shr').onclick=share;
 }
 function waLink(){const t='CHAMPION RUSH\nস্লট: #'+me.slot+'\nTeam: '+me.team+'\n'+me.players.map((p,i)=>(i+1)+') '+p.n+' - '+p.u).join('\n');return 'https://wa.me/'+CONFIG.adminWa+'?text='+encodeURIComponent(t)}
-function meHtml(){return `<div class="card ok me"><h2>রেজিস্ট্রেশন Confirmed ✓</h2><div class="id">স্লট #${me.slot}</div><p><b>${esc(me.team)}</b></p>${me.players.map((p,i)=>`<p>${i+1}) ${esc(p.n)} · ${esc(p.u)}</p>`).join('')}<a class="wa" href="${waLink()}" target="_blank" rel="noopener">WhatsApp-এ Admin-কে তথ্য পাঠাও</a><p class="sub" style="margin-top:12px">এই বাটনে চেপে তথ্য পাঠাও, তাহলেই রেজিস্ট্রেশন গণ্য হবে। এই তথ্য শুধু তোমার ফোনে আছে এবং বদলানো যাবে না। একটি Screenshot নিয়ে রেখো।</p></div>`}
+function meHtml(){return `<div class="card ok me"><h2>তোমার টিমের তথ্য · Confirmed ✓</h2><div class="id">স্লট #${me.slot}</div>${me.logo?`<img src="${esc(me.logo)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:16px;margin:6px 0">`:''}<p style="text-align:center"><b style="font-size:20px">${esc(me.team)}</b></p>${me.players.map((p,i)=>`<p>${i+1}) ${esc(p.n)} · ${esc(p.u)}</p>`).join('')}<button class="wa" id="shr" style="width:100%;border:0;font:inherit;font-weight:600;cursor:pointer">স্লট কার্ড শেয়ার করো (লোগো ও নাম সহ)</button><a class="wa" href="${waLink()}" target="_blank" rel="noopener">WhatsApp-এ Admin-কে তথ্য পাঠাও</a><p class="sub" style="margin-top:12px">🔒 তথ্য লক করা, বদলানো যাবে না। এই বাটনে চেপে তথ্য পাঠাও, তাহলেই রেজিস্ট্রেশন গণ্য হবে। এই তথ্য শুধু তোমার ফোনে আছে এবং বদলানো যাবে না। একটি Screenshot নিয়ে রেখো।</p></div>`}
 function formHtml(){return `
 <div class="card"><h2>নিয়মাবলি</h2><ul>${CONFIG.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
 <form id="f" novalidate>
 <div class="card"><h2>ধাপ ১: চারটি Channel Follow করো</h2>
 ${CONFIG.channels.map(c=>`<a class="ch" href="${esc(c.u)}" target="_blank" rel="noopener"><span>${esc(c.n)}</span><span>Follow</span></a>`).join('')}
-<label class="c"><input type="checkbox" id="fol"> আমি চারটি Channel Follow করেছি</label></div>
+<p class="sub" style="margin:12px 0 0">প্রতিটি Channel Follow করার আলাদা Screenshot দাও। একই ছবি দুইবার বা অন্য স্কোয়াডের ছবি চলবে না।</p>
+${CONFIG.channels.map((c,i)=>`<label for="sh${i}">${esc(c.n)}-এর Screenshot</label><input id="sh${i}" type="file" accept="image/*"><img class="th" id="th${i}" alt="">`).join('')}</div>
 <div class="card"><h2>ধাপ ২: স্কোয়াডের তথ্য</h2>
 <label for="team">Squad / Team Name</label><input id="team" maxlength="40" autocomplete="off">
 <label for="logo">Team Logo (ছবি)</label><input id="logo" type="file" accept="image/*"><img id="prev" alt="Logo preview">
 ${[1,2,3,4,5].map(n=>`<div class="pl"><b>Player ${n}${n==5?' (ঐচ্ছিক)':''}</b><input id="ign${n}" placeholder="Game Name / IGN" maxlength="40" autocomplete="off" aria-label="Player ${n} IGN"><input id="uid${n}" placeholder="Free Fire UID" inputmode="numeric" maxlength="14" autocomplete="off" aria-label="Player ${n} UID"></div>`).join('')}
 <p class="sub" style="margin:8px 0 0">Player 5 না থাকলে নাম ও UID দুটোই খালি রাখো।</p>
 <div class="err" id="err" role="alert"></div><button class="full" id="go">রেজিস্ট্রেশন জমা দাও</button></div></form>`}
+async function share(){
+ await document.fonts.ready;
+ const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#1b2d6b');g.addColorStop(1,'#0a1330');x.fillStyle=g;x.fillRect(0,0,800,1000);
+ x.textAlign='center';x.fillStyle='#ffd873';x.font='700 90px Teko,sans-serif';x.fillText(CONFIG.name,400,130);
+ x.fillStyle='#98a4cf';x.font='30px sans-serif';x.fillText(CONFIG.by+' Free Fire Tournament',400,185);
+ x.fillStyle='#f2b632';x.font='700 130px Teko,sans-serif';x.fillText('SLOT #'+me.slot,400,350);
+ if(me.logo){const i=new Image();i.src=me.logo;await i.decode();const k=Math.min(380/i.width,380/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,400-w/2,400+(380-h)/2,w,h)}
+ x.fillStyle='#eef1fb';x.font='700 54px sans-serif';x.fillText(me.team,400,875,720);
+ x.fillStyle='#3fcf8e';x.font='34px sans-serif';x.fillText('Registration Confirmed',400,945);
+ const b=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([b],'champion-rush-slot'+me.slot+'.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:CONFIG.name+': আমরা স্লট #'+me.slot+' নিয়েছি - '+me.team});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();
+}
 function bindForm(){
+ CONFIG.channels.forEach((_,i)=>{$('#sh'+i).onchange=()=>{const f=$('#sh'+i).files[0],t=$('#th'+i);if(f){t.src=URL.createObjectURL(f);t.style.display='block'}else t.style.display='none'}});
  $('#logo').onchange=()=>{const f=$('#logo').files[0],p=$('#prev');if(f){p.src=URL.createObjectURL(f);p.style.display='block'}else p.style.display='none'};
  $('#f').onsubmit=submit;
 }
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async b=>hex(await crypto.subtle.digest('SHA-256',typeof b==='string'?new TextEncoder().encode(b):b));
+function proof(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const W=i.width,H=i.height,c=document.createElement('canvas');let k=Math.min(1,1280/Math.max(W,H)),q=.6,d;for(let t=0;t<6;t++){c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<220000)break;k*=.8;q-=.05}URL.revokeObjectURL(i.src);ok({d,w:W,h:H})};i.onerror=()=>no(new Error('img'));i.src=URL.createObjectURL(f)})}
+const msg=x=>{x=String(x);if(x==='team')return 'এই নামে আগেই স্কোয়াড আছে।';if(x==='full')return 'সব স্লট পূর্ণ হয়ে গেছে।';
+ if(x.startsWith('dup:')){const[a,b]=x.slice(4).split(',');return 'Channel '+a+' ও '+b+'-এর Screenshot একই ছবি। আলাদা ছবি দাও।'}
+ if(x.startsWith('shot:'))return 'Channel '+x.slice(5)+'-এর Screenshot আগে অন্য স্কোয়াড ব্যবহার করেছে। নিজের ছবি দাও।';
+ if(x.startsWith('uid:'))return 'UID '+x.slice(4)+' দিয়ে আগেই রেজিস্ট্রেশন হয়েছে।';
+ return 'জমা হয়নি। ইন্টারনেট ও Firebase Rules দেখো।'};
 function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext('2d');x.fillStyle='#0b1536';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>no(new Error('img'));i.src=URL.createObjectURL(f)})}
 
 async function submit(e){
  e.preventDefault();
  const v=id=>$('#'+id).value.trim(),err=m=>{$('#err').textContent=m},btn=$('#go');
  const team=v('team'),f=$('#logo').files[0],pl=[1,2,3,4,5].map(n=>({n:v('ign'+n),u:v('uid'+n)}));
- if(!$('#fol').checked)return err('চারটি Channel Follow করে টিক দাও।');
+ const sf=CONFIG.channels.map((_,i)=>$('#sh'+i).files[0]);
+ if(sf.some(x=>!x||!x.type.startsWith('image/')||x.size>10*1024*1024))return err('চারটি Channel-এরই আলাদা Screenshot দাও (প্রতিটি ১০ MB-এর কম)।');
  if(!team)return err('Squad / Team Name দাও।');
  if(!f||!f.type.startsWith('image/'))return err('Team Logo-র ছবি দাও।');
  for(let i=0;i<5;i++){const p=pl[i];
@@ -115,22 +172,33 @@ async function submit(e){
  if(!confirm('ভুল থাকলে পরে বদলানো যাবে না। জমা দেবে?'))return;
  btn.disabled=true;btn.textContent='জমা হচ্ছে...';err('');
  try{
-  const logo=await shrink(f);let slot=0;
+  const raw=await Promise.all(sf.map(x=>x.arrayBuffer().then(sha)));
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(raw[i]===raw[j])throw 'dup:'+(i+1)+','+(j+1);
+  const R=CONFIG.round+'_',sid=raw.map(h=>R+h.slice(0,40)),uh=await Promise.all(ps.map(p=>sha(R+p.u).then(h=>R+h.slice(0,40))));
+  const chk=await Promise.all([...sid.map(i=>db.collection('shots').doc(i).get()),...uh.map(i=>db.collection('uids').doc(i).get())]),bad=chk.findIndex(x=>x.exists);
+  if(bad>-1)throw bad<4?'shot:'+(bad+1):'uid:'+ps[bad-4].u;
+  const pr=await Promise.all(sf.map(proof)),logo=await shrink(f),K=hex(crypto.getRandomValues(new Uint8Array(16))),mh=(await sha(CONFIG.round+':'+K)).slice(0,40);let slot=0;
   for(let t=0;t<MAX&&!slot;t++){
    const sn=await db.collection('squads').get(),used=new Set(sn.docs.map(d=>d.id));
    if(sn.docs.some(d=>String(d.data().team).toLowerCase()===team.toLowerCase()))throw 'team';
    let n=1;while(used.has(String(n)))n++;
    if(n>MAX)throw 'full';
-   try{await db.collection('squads').doc(String(n)).set({team,logo,at:Date.now()});slot=n}catch(x){if(x.code!=='permission-denied')throw x}
+   const b=db.batch();
+   b.set(db.collection('squads').doc(String(n)),{team,logo,at:Date.now()});
+   b.set(db.collection('proofs').doc(String(n)),{s:pr.map(x=>x.d),m:pr.map(x=>x.w+'x'+x.h),at:Date.now()});
+   b.set(db.collection('members').doc(String(n)),{h:mh});
+   sid.forEach(i=>b.set(db.collection('shots').doc(i),{r:1}));uh.forEach(i=>b.set(db.collection('uids').doc(i),{r:1}));
+   try{await b.commit();slot=n}catch(x){if(x.code!=='permission-denied')throw x}
   }
-  if(!slot)throw 'full';
-  me={slot,team,players:ps};try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}
-  draw();
+  if(!slot)throw 'deny';
+  me={slot,team,players:ps,logo,k:K,t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}
+  draw();watchRoom();
  }catch(x){
   console.error(x);btn.disabled=false;btn.textContent='রেজিস্ট্রেশন জমা দাও';
-  err(x==='team'?'এই নামে আগেই স্কোয়াড আছে।':x==='full'?'সব স্লট পূর্ণ হয়ে গেছে।':'জমা হয়নি। ইন্টারনেট ও Firebase Rules দেখো।');
+  err(msg(x));
  }
 }
+watchRoom();
 </script>
 </body>
 </html>
