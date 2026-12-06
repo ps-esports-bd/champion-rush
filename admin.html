@@ -23,6 +23,10 @@ button.g{background:transparent;color:var(--tx);border:1px solid var(--line)}but
 .err{color:var(--no);min-height:1.4em;margin-top:8px}.mu{color:var(--mu);font-size:14px;word-break:break-all}
 .on{color:var(--ok)}.off{color:var(--no)}.ft{border-color:var(--gold)}
 .sq{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.sq img{width:52px;height:52px;border-radius:10px;object-fit:cover}.sq div{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;text-align:center;padding:8px 2px}.stats b{display:block;font:700 26px/1.2 Teko,sans-serif}.stats small{color:var(--mu)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 6px;padding-bottom:4px}.tabs button{background:var(--bg2);color:var(--mu);border:1px solid var(--line);white-space:nowrap}.tabs button.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.star{font:700 14px Teko,sans-serif;background:var(--gold);color:#1a1300;padding:0 8px;border-radius:4px;vertical-align:middle}
+.danger{border-color:var(--no)}
 .ov{position:fixed;inset:0;background:#000e;overflow:auto;z-index:9;padding:12px;text-align:center}.ov p{margin:2px 0 8px;font-size:13px;color:var(--mu)}.warn{color:var(--gold2)}
 </style>
 </head>
@@ -37,7 +41,7 @@ const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TC=()=>db.collection('tournaments'),B=()=>TC().doc(sel);
 const SUBS=['squads','proofs','members','rooms','uids','shots'];
-let TS=[],sel=null,T={},squads=[],members=[],rooms=[],chs=[];
+let TS=[],sel=null,sec='info',T={},squads=[],members=[],rooms=[],chs=[];
 const base=()=>location.origin+location.pathname.replace(/admin\.html$/,'');
 
 auth.onAuthStateChanged(u=>u?(sel?manage(sel):home()):login());
@@ -73,12 +77,12 @@ async function delT(id){
 }
 
 /* ---------- একটি টুর্নামেন্ট পরিচালনা ---------- */
-async function manage(id){
- sel=id;app.innerHTML='<p style="text-align:center">লোড হচ্ছে...</p>';
+async function manage(id,keep){
+ sel=id;if(!keep)sec='info';app.innerHTML='<p style="text-align:center">লোড হচ্ছে...</p>';
  try{
   const [t,sq,ms]=await Promise.all([B().get(),B().collection('squads').get(),B().collection('members').get()]);
   if(!t.exists){sel=null;return home()}
-  T=t.data();if(!T.matches)T.matches={date:'',list:[]};
+  T=t.data();if(!T.matches)T.matches={date:'',list:[]};if(!T.matches.list)T.matches.list=[];
   squads=sq.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);
   members=ms.docs.map(d=>({n:+d.id,h:d.data().h}));
   rooms=[];if(members.length){const r=await B().collection('rooms').doc(members[0].h).get();if(r.exists)rooms=r.data().list||[]}
@@ -87,33 +91,58 @@ async function manage(id){
  }catch(e){fail(e)}
 }
 function collect(){
- T.name=$('#tn').value.trim();T.date=$('#td').value.trim();T.matches.date=$('#dt').value.trim();
- chs=[0,1,2,3].map(i=>({n:'Channel '+(i+1),u:$('#ch'+i).value.trim()}));
- const n=document.querySelectorAll('.mrow').length;T.matches.list=[];rooms=[];
- for(let i=0;i<n;i++){T.matches.list.push({map:$('#mp'+i).value.trim(),time:$('#tm'+i).value.trim()});rooms.push({room:$('#rm'+i).value.trim(),pass:$('#pw'+i).value.trim()})}
+ if($('#tn')){T.name=$('#tn').value.trim();T.date=$('#td').value.trim();chs=[0,1,2,3].map(i=>({n:'Channel '+(i+1),u:$('#ch'+i).value.trim()}))}
+ if($('#dt')){T.matches.date=$('#dt').value.trim();const n=document.querySelectorAll('.mrow').length;T.matches.list=[];for(let i=0;i<n;i++)T.matches.list.push({map:$('#mp'+i).value.trim(),time:$('#tm'+i).value.trim()})}
+ if($('#rm0'))rooms=T.matches.list.map((_,i)=>({room:$('#rm'+i).value.trim(),pass:$('#pw'+i).value.trim()}));
 }
+const roomsList=()=>T.matches.list.map((_,i)=>rooms[i]||{room:'',pass:''});
+function go(x){collect();sec=x;drawM()}
 function drawM(){
- const rows=T.matches.list.map((x,i)=>`<div class="card mrow"><b>ম্যাচ ${i+1}</b><input id="mp${i}" placeholder="ম্যাপ (যেমন Bermuda)" value="${esc(x.map)}"><input id="tm${i}" placeholder="সময় (যেমন 6:00 PM)" value="${esc(x.time)}"><input id="rm${i}" placeholder="Room ID (ম্যাচের 10 মিনিট আগে বসাও)" value="${esc((rooms[i]||{}).room)}"><input id="pw${i}" placeholder="Room Password" value="${esc((rooms[i]||{}).pass)}"><div class="row"><button class="g sm" onclick="delMatch(${i})">এই ম্যাচ বাদ দাও</button></div></div>`).join('');
- app.innerHTML=`<div class="row hd"><button class="g sm" onclick="home()">← সব টুর্নামেন্ট</button><button class="g sm" onclick="auth.signOut()">Logout</button></div><h1>${esc(T.name)}</h1>
- <div class="card"><h2>টুর্নামেন্টের তথ্য</h2><label for="tn">নাম</label><input id="tn" value="${esc(T.name)}" maxlength="40"><label for="td">তারিখ</label><input id="td" value="${esc(T.date)}" maxlength="30"><label>WhatsApp Channel-এর লিংক</label>${chs.map((c,i)=>`<input id="ch${i}" placeholder="Channel ${i+1} লিংক (https://whatsapp.com/channel/...)" value="${esc(c.u)}">`).join('')}</div>
- <div class="card"><h2>ম্যাচ</h2><label for="dt">ম্যাচের তারিখ</label><input id="dt" placeholder="6 Dec 2026" value="${esc(T.matches.date)}"></div>${rows}
- <div class="row"><button class="g" onclick="addMatch()">+ ম্যাচ যোগ করো</button><button onclick="saveAll()">সেভ করো</button></div>
- <div class="row"><button onclick="sendRooms()" style="width:100%">Room ID রেজিস্টার্ড স্কোয়াডদের পাঠাও</button></div>
- <div class="card"><h2>স্কোয়াড যোগ করো</h2><input id="nt" placeholder="স্কোয়াডের নাম" maxlength="40"><input id="nl" type="file" accept="image/*"><div class="row"><button onclick="addSquad()">যোগ করো</button></div></div>
- <div class="card"><h2>স্কোয়াড (${squads.length}/${T.slots})</h2>${squads.length?squads.map(s=>`<div class="sq"><img src="${esc(s.logo)}" alt=""><div><b>#${s.n} ${esc(s.team)}</b></div><button class="g sm" onclick="proofV(${s.n})">Screenshot</button><button class="d sm" onclick="delSquad(${s.n})">মুছো</button></div>`).join(''):'<p class="mu">কোনো স্কোয়াড নেই।</p>'}</div>
- <div class="row"><button class="d" style="width:100%" onclick="resetAll()">এই টুর্নামেন্টের সব স্কোয়াড মুছে নতুন করে শুরু করো</button></div>`;
+ const n=squads.length,secs=[['info','তথ্য'],['match','ম্যাচ'],['room','Room ID'],['sq','স্কোয়াড ('+n+')'],['set','সেটিং']];
+ app.innerHTML=`<div class="row hd"><button class="g sm" onclick="home()">← সব টুর্নামেন্ট</button><button class="g sm" onclick="auth.signOut()">Logout</button></div>
+ <h1>${esc(T.name)} ${T.featured?'<span class="star">FEATURED</span>':''}</h1>
+ <div class="stats"><div><b>${n}/${T.slots}</b><small>স্কোয়াড</small></div><div><b>${T.matches.list.length}</b><small>ম্যাচ</small></div><div><b class="${T.open?'on':'off'}">${T.open?'চালু':'বন্ধ'}</b><small>রেজিস্ট্রেশন</small></div></div>
+ <div class="tabs">${secs.map(x=>`<button class="${sec===x[0]?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</div>
+ <p class="mu">${T.featured?'এখানকার পরিবর্তন সাথে সাথে Champion Rush ট্যাবে দেখাবে।':'এটি "টুর্নামেন্ট" ট্যাবে দেখায়। Champion Rush ট্যাবে আনতে সেটিং থেকে Featured করো।'}</p>
+ ${secHtml()}`;
 }
+function secHtml(){
+ if(sec==='info')return `<div class="card"><h2>টুর্নামেন্টের তথ্য</h2><label for="tn">নাম</label><input id="tn" value="${esc(T.name)}" maxlength="40"><label for="td">তারিখ</label><input id="td" value="${esc(T.date)}" maxlength="30"><label>WhatsApp Channel-এর লিংক</label>${chs.map((c,i)=>`<input id="ch${i}" placeholder="Channel ${i+1} লিংক (https://whatsapp.com/channel/...)" value="${esc(c.u)}">`).join('')}<div class="row"><button onclick="saveInfo()">সেভ করো</button></div></div>`;
+ if(sec==='match')return `<datalist id="maps"><option value="Bermuda"><option value="Purgatory"><option value="Kalahari"><option value="Alpine"><option value="NeXTerra"><option value="Solara"></datalist>
+ <div class="card"><h2>ম্যাচের তারিখ</h2><input id="dt" placeholder="6 Dec 2026" value="${esc(T.matches.date)}"></div>
+ ${T.matches.list.map((x,i)=>`<div class="card mrow"><div class="row hd" style="margin:0"><b>ম্যাচ ${i+1}</b><button class="d sm" onclick="delMatch(${i})">বাদ দাও</button></div><div class="two"><input id="mp${i}" list="maps" placeholder="ম্যাপ" value="${esc(x.map)}"><input id="tm${i}" placeholder="সময় (6:00 PM)" value="${esc(x.time)}"></div></div>`).join('')}
+ <div class="row"><button class="g" onclick="addMatch()">+ ম্যাচ যোগ করো</button><button onclick="saveMatches()">সেভ করো</button></div>`;
+ if(sec==='room')return T.matches.list.length?`${T.matches.list.map((x,i)=>`<div class="card"><b>ম্যাচ ${i+1} · ${esc(x.map)} · ${esc(x.time)}</b><div class="two"><input id="rm${i}" placeholder="Room ID" value="${esc((rooms[i]||{}).room)}"><input id="pw${i}" placeholder="Password" value="${esc((rooms[i]||{}).pass)}"></div></div>`).join('')}
+ <div class="row"><button style="flex:1" onclick="sendRooms()">রেজিস্টার্ডদের পাঠাও</button><button class="g" onclick="hideRooms()">সব লুকাও</button></div><p class="mu">${members.length}টি স্কোয়াডকে পাঠানো হবে। শুধু যারা রেজিস্ট্রেশন করেছে তারাই দেখবে। Room ID আর Password দুটোই দিতে হবে।</p>`:'<div class="card"><p class="mu">আগে ম্যাচ ট্যাবে ম্যাচ যোগ করে সেভ করো।</p></div>';
+ if(sec==='sq')return `<div class="card"><h2>স্কোয়াড যোগ করো</h2><input id="nt" placeholder="স্কোয়াডের নাম" maxlength="40"><input id="nl" type="file" accept="image/*"><div class="row"><button onclick="addSquad()">যোগ করো</button></div></div>
+ <div class="card"><h2>স্কোয়াড (${squads.length}/${T.slots})</h2>${squads.length?squads.map(q=>`<div class="sq"><img src="${esc(q.logo)}" alt=""><div><b>#${q.n} ${esc(q.team)}</b></div><button class="g sm" onclick="proofV(${q.n})">Screenshot</button><button class="d sm" onclick="delSquad(${q.n})">মুছো</button></div>`).join(''):'<p class="mu">কোনো স্কোয়াড নেই।</p>'}</div>`;
+ return `<div class="card"><h2>সেটিং</h2><div class="row"><button class="g" onclick="tgl('open')">${T.open?'রেজিস্ট্রেশন বন্ধ করো':'রেজিস্ট্রেশন চালু করো'}</button><button class="g" onclick="tgl('featured')">${T.featured?'Featured সরাও':'Champion Rush (Featured) করো'}</button></div><div class="row"><button class="g sm" onclick="copyL('${sel}')">লিংক কপি</button></div><p class="mu">${esc(base()+'?t='+sel)}</p></div>
+ <div class="card danger"><h2>বিপদ এলাকা</h2><p class="mu">এই টুর্নামেন্টের সব স্কোয়াড, Screenshot ও Room ID মুছে নতুন করে শুরু হবে। ফেরত আনা যাবে না।</p><button class="d" onclick="resetAll()">সব মুছে নতুন করে শুরু করো</button></div>`;
+}
+async function tgl(k){try{await B().update({[k]:!T[k]});manage(sel,1)}catch(e){alert('হয়নি: '+(e.code||e.message))}}
 function addMatch(){collect();T.matches.list.push({map:'',time:''});rooms.push({room:'',pass:''});drawM()}
 function delMatch(i){collect();T.matches.list.splice(i,1);rooms.splice(i,1);drawM()}
-async function saveAll(){
+async function saveInfo(){
  collect();if(T.name.length<2)return alert('নাম দাও।');
- if(T.matches.list.some(x=>!x.map||!x.time))return alert('প্রতিটি ম্যাচে ম্যাপ ও সময় দাও।');
- try{await B().update({name:T.name,date:T.date,channels:chs.filter(c=>c.u),matches:{date:T.matches.date,list:T.matches.list}});alert('সেভ হয়েছে, সবার ফোনে দেখাবে।')}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
+ try{await B().update({name:T.name,date:T.date,channels:chs.filter(c=>c.u)});alert('সেভ হয়েছে।');drawM()}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
+}
+async function saveMatches(){
+ collect();if(T.matches.list.some(x=>!x.map||!x.time))return alert('প্রতিটি ম্যাচে ম্যাপ ও সময় দাও।');
+ try{await B().update({matches:{date:T.matches.date,list:T.matches.list}});alert('ম্যাচ সেভ হয়েছে, সবার ফোনে দেখাবে।');drawM()}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
+}
+async function pushRooms(list,ok){
+ if(!members.length)return alert('কোনো রেজিস্টার্ড স্কোয়াড নেই।');
+ try{const b=db.batch();members.forEach(m=>b.set(B().collection('rooms').doc(m.h),{list,at:Date.now()}));await b.commit();alert(ok)}catch(e){console.error(e);alert('হয়নি: '+(e.code||e.message))}
 }
 async function sendRooms(){
- collect();if(!members.length)return alert('কোনো রেজিস্টার্ড স্কোয়াড নেই।');
+ collect();const l=roomsList();
+ if(l.some(x=>(x.room&&!x.pass)||(!x.room&&x.pass)))return alert('Room ID আর Password দুটোই দাও, অথবা দুটোই খালি রাখো।');
  if(!confirm(members.length+'টি স্কোয়াডকে Room ID পাঠাবে?'))return;
- try{const b=db.batch();members.forEach(m=>b.set(B().collection('rooms').doc(m.h),{list:rooms,at:Date.now()}));await b.commit();alert('পাঠানো হয়েছে। শুধু রেজিস্টার্ড স্কোয়াড দেখতে পাবে।')}catch(e){console.error(e);alert('পাঠানো যায়নি: '+(e.code||e.message))}
+ pushRooms(l,'পাঠানো হয়েছে। শুধু রেজিস্টার্ড স্কোয়াড দেখতে পাবে।');
+}
+async function hideRooms(){
+ if(!confirm('সব ম্যাচের Room ID প্লেয়ারদের পেজ থেকে লুকাবে?'))return;
+ rooms=T.matches.list.map(()=>({room:'',pass:''}));pushRooms(rooms,'Room ID লুকানো হয়েছে।');drawM();
 }
 async function proofV(n){
  try{
@@ -128,7 +157,7 @@ async function delSquad(n){
  try{const b=db.batch(),m=members.find(x=>x.n===n),r=B();
   b.delete(r.collection('squads').doc(String(n)));b.delete(r.collection('proofs').doc(String(n)));b.delete(r.collection('members').doc(String(n)));
   if(m)b.delete(r.collection('rooms').doc(m.h));
-  await b.commit();manage(sel)}catch(e){console.error(e);alert('মোছা যায়নি: '+(e.code||e.message))}
+  await b.commit();manage(sel,1)}catch(e){console.error(e);alert('মোছা যায়নি: '+(e.code||e.message))}
 }
 function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext('2d');x.fillStyle='#0b1536';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>no(new Error('img'));i.src=URL.createObjectURL(f)})}
 async function addSquad(){
@@ -136,12 +165,12 @@ async function addSquad(){
  if(team.length<2||!f)return alert('স্কোয়াডের নাম ও লোগো দাও।');
  const used=new Set(squads.map(s=>s.n));let n=1;while(used.has(n))n++;
  if(n>T.slots)return alert('সব স্লট পূর্ণ।');
- try{await B().collection('squads').doc(String(n)).set({team,logo:await shrink(f),at:Date.now()});manage(sel)}catch(e){console.error(e);alert('যোগ করা যায়নি: '+(e.code||e.message))}
+ try{await B().collection('squads').doc(String(n)).set({team,logo:await shrink(f),at:Date.now()});manage(sel,1)}catch(e){console.error(e);alert('যোগ করা যায়নি: '+(e.code||e.message))}
 }
 async function resetAll(){
  if(!confirm('এই টুর্নামেন্টের সব স্কোয়াড, Screenshot ও Room ID মুছবে? ফেরত আনা যাবে না।'))return;
  if(!confirm('আবার নিশ্চিত করো: সবকিছু মুছে যাবে।'))return;
- try{for(const c of SUBS)await wipe(B().collection(c));await B().update({resetAt:Date.now()});alert('সব মুছে গেছে। নতুন রেজিস্ট্রেশন শুরু করা যাবে।');manage(sel)}catch(e){console.error(e);alert('মোছা যায়নি: '+(e.code||e.message))}
+ try{for(const c of SUBS)await wipe(B().collection(c));await B().update({resetAt:Date.now()});alert('সব মুছে গেছে। নতুন রেজিস্ট্রেশন শুরু করা যাবে।');manage(sel,1)}catch(e){console.error(e);alert('মোছা যায়নি: '+(e.code||e.message))}
 }
 </script>
 </body>

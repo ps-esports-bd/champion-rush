@@ -9,7 +9,10 @@
 :root{--bg:#0a1330;--bg2:#101c44;--line:#25356b;--gold:#f2b632;--gold2:#ffd873;--tx:#eef1fb;--mu:#98a4cf;--ok:#3fcf8e;--no:#ff6b6b;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1b2d6b,var(--bg));color:var(--tx);font:16px/1.6 'Hind Siliguri',system-ui,sans-serif;min-height:100vh}
-.w{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+.w{max-width:560px;margin:0 auto;padding:16px 16px 100px}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a1330f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+#tabs a{flex:1;text-align:center;padding:14px 4px;color:var(--mu);text-decoration:none;font-weight:600;font-size:15px;border-top:2px solid transparent;margin-top:-1px}
+#tabs a.on{color:var(--gold);border-top-color:var(--gold)}
 .back{display:inline-block;color:var(--mu);text-decoration:none;padding:8px 0}
 .hero{text-align:center;padding:10px 0 8px}.hero img{height:84px;max-width:70%;object-fit:contain}
 h1{font:700 48px/1 Teko,sans-serif;letter-spacing:.04em;margin:8px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -87,26 +90,51 @@ const msg=x=>{x=String(x);if(x==='team')return 'এই নামে আগেই
  if(x.startsWith('uid:'))return 'UID '+x.slice(4)+' দিয়ে আগেই রেজিস্ট্রেশন হয়েছে।';
  return 'জমা হয়নি। ইন্টারনেট দেখো, অথবা রেজিস্ট্রেশন বন্ধ হয়ে থাকতে পারে।'};
 
-/* ---------- হোম: টুর্নামেন্টের তালিকা ---------- */
-function homeView(){
- app.innerHTML=`<div class="hero">${logoHtml}<h1>${esc(CONFIG.by)}</h1><p class="sub">অফিসিয়াল টুর্নামেন্ট · সম্পূর্ণ ফ্রি</p></div><div id="tl"><p class="sub" style="text-align:center">লোড হচ্ছে...</p></div>`;
+/* ---------- অ্যাপ: হোম | টুর্নামেন্ট | Champion Rush ---------- */
+const tcard=t=>`<a class="tc${t.featured?' ft':''}" href="?t=${encodeURIComponent(t.id)}">${t.featured?'<i>FEATURED</i>':''}<b>${esc(t.name)}</b><span>${esc(t.date||'')} · ${esc(t.slots)}টি স্কোয়াড</span><em class="${t.open?'on':'off'}">${t.open?'রেজিস্ট্রেশন চালু':'রেজিস্ট্রেশন বন্ধ'}</em></a>`;
+function boot(){
+ if(TID){app.innerHTML='<div id="tv"></div>';tourView(TID,true);return}
+ app.innerHTML=`<div id="pg"></div><nav id="tabs"><a href="#" data-t="home">হোম</a><a href="#tn" data-t="tn">টুর্নামেন্ট</a><a href="#cr" data-t="cr">Champion Rush</a></nav>`;
+ let TS=null,feat=null,unmount=null,curFeat=null;
+ const tab=()=>location.hash==='#cr'?'cr':location.hash==='#tn'?'tn':'home';
+ const head=s=>`<div class="hero">${logoHtml}<h1>${esc(CONFIG.by)}</h1><p class="sub">${s}</p></div>`;
+ function show(){
+  const t=tab(),pg=$('#pg');
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+  if(unmount){unmount();unmount=null}
+  curFeat=null;
+  if(TS===null){pg.innerHTML=head('লোড হচ্ছে...');return}
+  const others=TS.filter(x=>!feat||x.id!==feat.id);
+  if(t==='cr'){
+   pg.innerHTML='<div id="tv"></div>';
+   if(feat){curFeat=feat.id;unmount=tourView(feat.id,false)}else $('#tv').innerHTML=head('Champion Rush এখনো চালু হয়নি।');
+  }else if(t==='tn'){
+   pg.innerHTML=head('সব টুর্নামেন্ট')+(others.length?others.map(tcard).join(''):'<p class="sub" style="text-align:center">এখনো কোনো টুর্নামেন্ট নেই।</p>');
+  }else{
+   pg.innerHTML=head('অফিসিয়াল টুর্নামেন্ট · সম্পূর্ণ ফ্রি')+(feat?`<a class="tc ft" href="#cr"><i>FEATURED</i><b>${esc(feat.name)}</b><span>${esc(feat.date||'')} · ${esc(feat.slots)}টি স্কোয়াড</span><em class="${feat.open?'on':'off'}">${feat.open?'রেজিস্ট্রেশন চালু · এখানে চাপো':'রেজিস্ট্রেশন বন্ধ'}</em></a>`:'')+(others.length?`<div class="gh"><span class="tag">আরও টুর্নামেন্ট</span></div>`+others.slice(0,3).map(tcard).join(''):'');
+  }
+ }
+ addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
  db.collection('tournaments').onSnapshot(q=>{
-  const a=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.featured?1:0)-(x.featured?1:0)||(y.at||0)-(x.at||0));
-  $('#tl').innerHTML=a.length?a.map(t=>`<a class="tc${t.featured?' ft':''}" href="?t=${encodeURIComponent(t.id)}">${t.featured?'<i>FEATURED</i>':''}<b>${esc(t.name)}</b><span>${esc(t.date||'')} · ${esc(t.slots)}টি স্কোয়াড</span><em class="${t.open?'on':'off'}">${t.open?'রেজিস্ট্রেশন চালু':'রেজিস্ট্রেশন বন্ধ'}</em></a>`).join(''):'<p class="sub" style="text-align:center">এখনো কোনো টুর্নামেন্ট নেই।</p>';
- },e=>{$('#tl').innerHTML='<div class="card ok"><h2>সংযোগ হয়নি</h2><p>কারণ: '+esc(e.code||e.message)+'</p></div>'});
+  TS=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.at||0)-(x.at||0));
+  feat=TS.find(x=>x.featured)||null;
+  if(tab()==='cr'&&curFeat&&feat&&feat.id===curFeat)return;
+  show();
+ },e=>{$('#pg').innerHTML='<div class="card ok"><h2>সংযোগ হয়নি</h2><p>কারণ: '+esc(e.code||e.message)+'</p></div>'});
+ show();
 }
 
 /* ---------- একটি টুর্নামেন্টের পেজ ---------- */
-function tourView(){
+function tourView(TID,back){
  const B=db.collection('tournaments').doc(TID),KEY='cr_reg_'+TID;
  let T=null,list=[],me=null,RM=null,unRoom=null;
  try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
- app.innerHTML=`<a class="back" href="./">← সব টুর্নামেন্ট</a><div class="hero">${logoHtml}<h1 id="tn"></h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="mt"></div><div id="box"></div><div id="sqc" hidden><div class="gh"><span class="tag" id="tg"></span><span class="cnt" id="cnt"></span></div><div class="paper"><i class="tape"></i><div class="grid" id="grid"></div></div></div><div id="mine"></div>`;
+ $('#tv').innerHTML=`${back?'<a class="back" href="./#tn">← টুর্নামেন্ট</a>':''}<div class="hero">${logoHtml}<h1 id="tn"></h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="mt"></div><div id="box"></div><div id="sqc" hidden><div class="gh"><span class="tag" id="tg"></span><span class="cnt" id="cnt"></span></div><div class="paper"><i class="tape"></i><div class="grid" id="grid"></div></div></div><div id="mine"></div>`;
  const note=e=>{let n=$('#cerr');if(!n){$('#mt').insertAdjacentHTML('beforebegin','<div class="card ok" id="cerr" style="border-color:var(--no)"></div>');n=$('#cerr')}n.textContent='সংযোগ হয়নি: '+(e.code||e.message)};
  const chans=()=>((T&&T.channels&&T.channels.length)?T.channels:CONFIG.channels).filter(c=>c.u);
 
- B.onSnapshot(q=>{T=q.exists?q.data():null;if(!T){$('#box').innerHTML='<div class="card ok"><h2>টুর্নামেন্ট পাওয়া যায়নি</h2></div>';return}draw();watchRoom()},note);
- B.collection('squads').onSnapshot(q=>{list=q.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);draw()},note);
+ const U=[B.onSnapshot(q=>{T=q.exists?q.data():null;if(!T){$('#box').innerHTML='<div class="card ok"><h2>টুর্নামেন্ট পাওয়া যায়নি</h2></div>';return}draw();watchRoom()},note),
+ B.collection('squads').onSnapshot(q=>{list=q.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);draw()},note)];
 
  async function watchRoom(){if(!me||!me.k||unRoom)return;const h=(await sha(me.k)).slice(0,40);unRoom=B.collection('rooms').doc(h).onSnapshot(q=>{RM=q.exists?q.data():null;$('#mt').innerHTML=matchHtml()},()=>{})}
 
@@ -205,8 +233,9 @@ function tourView(){
    draw();watchRoom();
   }catch(x){console.error(x);btn.disabled=false;btn.textContent='রেজিস্ট্রেশন জমা দাও';err(msg(x))}
  }
+ return()=>{U.forEach(f=>f());if(unRoom){unRoom();unRoom=null}}
 }
-TID?tourView():homeView();
+boot();
 </script>
 </body>
 </html>
