@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS ESPORTS BD</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1330">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Teko:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1330;--bg2:#101c44;--line:#25356b;--gold:#f2b632;--gold2:#ffd873;--tx:#eef1fb;--mu:#98a4cf;--ok:#3fcf8e;--no:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1b2d6b,var(--bg));color:var(--tx);font:16px/1.6 'Hind Siliguri',system-ui,sans-serif;min-height:100vh}
+.w{max-width:560px;margin:0 auto;padding:16px 16px 100px}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0a1330f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+#tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:8px 2px 7px;color:var(--mu);text-decoration:none;font-weight:600;font-size:11px;line-height:1.1;border-top:2px solid transparent;margin-top:-1px}
+#tabs svg{width:22px;height:22px}
+#tabs a.on{color:var(--gold);border-top-color:var(--gold);background:linear-gradient(180deg,#f2b63214,transparent)}
+.back{display:inline-block;color:var(--mu);text-decoration:none;padding:8px 0}
+.hero{text-align:center;padding:10px 0 8px}.hero img{height:130px;max-width:70%;object-fit:contain}
+h1{font:700 48px/1 Teko,sans-serif;letter-spacing:.04em;margin:8px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);margin:4px 0 14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h2{font:700 24px/1.2 Teko,sans-serif;letter-spacing:.04em;color:var(--gold);margin:0 0 10px}
+ul{margin:0;padding-left:20px;color:var(--mu)}
+a.ch{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin:8px 0;border:1px solid var(--line);border-radius:10px;color:var(--tx);text-decoration:none;background:#0d1838}
+a.ch span:last-child{color:var(--bg);background:var(--gold);padding:2px 14px;border-radius:99px;font-weight:600}
+label{display:block;margin:12px 0 4px;color:var(--mu);font-size:14px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b1536;color:var(--tx);font:inherit}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:var(--gold);color:#1a1300}
+button:disabled{opacity:.5}.full{width:100%;margin-top:18px;font-size:18px}
+#prev{width:96px;height:96px;object-fit:cover;margin-top:10px;border-radius:12px;display:none}
+.th{width:64px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px;display:none}
+.pl{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px}.pl input{margin-top:6px}.pl b{color:var(--gold2)}
+.err{color:var(--no);margin-top:10px;min-height:1.4em}
+.ok{text-align:center}.ok .id{font:700 44px Teko,sans-serif;color:var(--gold2);letter-spacing:.06em}
+.me p{margin:2px 0;text-align:left}
+.wa{display:block;margin-top:14px;padding:14px;border-radius:10px;background:var(--gold);color:#1a1300;font-weight:600;text-decoration:none;text-align:center}
+.tc{display:block;position:relative;text-decoration:none;color:var(--tx);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.tc b{display:block;font:700 28px/1.1 Teko,sans-serif;letter-spacing:.03em}.tc span{display:block;color:var(--mu)}.tc em{font-style:normal;font-weight:600}.tc em.on{color:var(--ok)}.tc em.off{color:var(--no)}
+.tc.ft{border:2px solid var(--gold);background:linear-gradient(135deg,#2a2410,var(--bg2))}
+.tc i{position:absolute;top:10px;right:12px;font:700 13px Teko,sans-serif;font-style:normal;background:var(--gold);color:#1a1300;padding:0 8px;letter-spacing:.06em}
+.mc{background:linear-gradient(135deg,#f3e6c8,#e0cba0);color:#2a1a10;border-radius:4px;padding:10px;margin:18px 0;box-shadow:0 10px 28px #0009}
+.md{display:flex;justify-content:space-between;background:linear-gradient(90deg,#1a0f10,#5a1a12);color:#fff;padding:8px 12px;font-weight:600}.md b{color:var(--gold)}
+.mx{margin-top:12px}.ml{display:inline-block;background:#9b1c1c;color:#fff;font:700 15px Teko,sans-serif;padding:0 10px;transform:rotate(-1.5deg);letter-spacing:.04em}
+.mr{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0}.mr h3{margin:0;font:700 44px/1 Teko,sans-serif;text-transform:uppercase}.mr small{display:block;font:600 11px sans-serif;letter-spacing:.1em;text-align:right}.mr strong{font:700 34px/1 Teko,sans-serif;color:#7a1414}
+.rm{border:2px dashed #8a7a55;padding:8px 10px;font-size:14px}
+.mp{display:flex;gap:10px;margin-top:12px}.pol{flex:1;background:#fff;padding:6px 6px 8px;box-shadow:0 2px 8px #0004}.mi{aspect-ratio:4/3;background:#3a4a2a;position:relative}.mi i{position:absolute;top:3px;left:3px;background:#1a0f10;color:#fff;font:700 13px Teko,sans-serif;font-style:normal;padding:0 6px}.pol b{display:block;font:700 18px Teko,sans-serif;text-transform:uppercase}.pol span{font-size:13px;color:#7a1414}
+.gh{display:flex;justify-content:space-between;align-items:center;margin:28px 0 16px}
+.tag{display:inline-block;font:700 30px/1.1 Teko,sans-serif;background:var(--gold);color:#1a1300;padding:0 16px;transform:rotate(-2deg);letter-spacing:.03em}
+.cnt{font:700 18px Teko,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:2px 12px}
+.paper{position:relative;background:linear-gradient(135deg,#f3e6c8,#e0cba0);padding:10px;border-radius:4px;box-shadow:0 10px 28px #0009}
+.tape{position:absolute;top:-14px;right:20px;width:92px;height:26px;background:#cfd2d8b0;transform:rotate(6deg)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sq{position:relative;aspect-ratio:1;overflow:hidden;background:#1a0f10}.sq img{width:100%;height:100%;object-fit:cover;display:block}
+.sq b{position:absolute;left:0;right:0;bottom:0;padding:16px 3px 3px;background:linear-gradient(transparent,#000e);color:#fff;font:600 11px/1.2 'Hind Siliguri',sans-serif;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-transform:uppercase}
+.sq i{position:absolute;top:2px;left:5px;font:700 15px Teko,sans-serif;font-style:normal;color:var(--gold2);text-shadow:0 1px 3px #000}
+.sq.e{background:#d9c89f;border:1px dashed #0004}.sq.e i{color:#7a6a3f;text-shadow:none}.sq.e b{background:none;color:#7a6a3f;top:50%;bottom:auto;padding:0;transform:translateY(-50%)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:no-preference){#pg>*{animation:up .35s ease both}}
+.bar{display:flex;align-items:center;gap:12px;padding:6px 0 14px}.bar img{height:48px;width:48px;object-fit:contain}.bar b{display:block;font:700 28px/1.1 Teko,sans-serif;color:var(--gold2);letter-spacing:.04em}.bar small{color:var(--mu)}
+.banner{position:relative;overflow:hidden;border-radius:18px;padding:18px;margin:14px 0;background:linear-gradient(135deg,#3a2f0c,#14214f 60%,#0d1838);border:1px solid #6b5420;box-shadow:0 12px 30px #0008}
+.banner:before{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#f2b63255,transparent 70%)}
+.banner>*{position:relative}
+.chip{display:inline-block;font:700 13px Teko,sans-serif;letter-spacing:.08em;background:var(--gold);color:#1a1300;padding:0 10px;border-radius:99px}
+.pill{font-size:13px;font-weight:600;padding:1px 10px;border-radius:99px;border:1px solid;margin-left:6px}.pill.on{color:var(--ok);border-color:var(--ok)}.pill.off{color:var(--no);border-color:var(--no)}
+.banner h2{font:700 40px/1.1 Teko,sans-serif;color:#fff;margin:10px 0 2px}.banner p{margin:0 0 14px;color:var(--mu)}
+.cta{display:inline-block;background:var(--gold);color:#1a1300;font-weight:700;padding:10px 20px;border-radius:12px;text-decoration:none}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}.qa a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;color:var(--tx);text-decoration:none;font-size:12px;font-weight:600;text-align:center}.qa svg{width:26px;height:26px;color:var(--gold)}
+.sh{font:700 22px Teko,sans-serif;letter-spacing:.05em;color:var(--gold);margin:22px 0 8px;display:flex;align-items:center;gap:10px}.sh:after{content:"";flex:1;height:1px;background:var(--line)}
+.mrow2{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.mrow2 svg{width:22px;height:22px;color:var(--gold);flex:none}.mrow2 b{flex:1;font:700 22px Teko,sans-serif;text-transform:uppercase;letter-spacing:.04em}.mrow2 span{color:var(--gold2);font-weight:600}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}.empty svg{width:44px;height:44px;color:var(--line);display:block;margin:0 auto 8px}
+.wab{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0f3a2a,var(--bg2));border:1px solid #1d6b4a;border-radius:14px;padding:14px;margin:14px 0;color:var(--tx);text-decoration:none;font-weight:600}.wab svg{width:26px;height:26px;color:var(--ok);flex:none}
+.tc{transition:transform .15s}.tc:active{transform:scale(.98)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== শুধু এই অংশ দরকার হলে বদলাও ====== */
+const CONFIG={
+ firebase:{apiKey:"AIzaSyBzjmM1i45ywqslkOkPssD0IkHMpePlWMs",authDomain:"ps-esports-bd.firebaseapp.com",projectId:"ps-esports-bd",storageBucket:"ps-esports-bd.firebasestorage.app",messagingSenderId:"568797481149",appId:"1:568797481149:web:fb8ec14b6961c1803fcfd4"},
+ by:"PS ESPORTS BD",logo:"logo.png",
+ adminWa:"8801984631328",
+ channels:[
+  {n:"Channel 1",u:"https://whatsapp.com/channel/XXXX1"},
+  {n:"Channel 2",u:"https://whatsapp.com/channel/XXXX2"},
+  {n:"Channel 3",u:"https://whatsapp.com/channel/XXXX3"},
+  {n:"Channel 4",u:"https://whatsapp.com/channel/XXXX4"}]
+};
+/* ========================================= */
+firebase.initializeApp(CONFIG.firebase);
+const db=firebase.firestore(),$=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async b=>hex(await crypto.subtle.digest('SHA-256',typeof b==='string'?new TextEncoder().encode(b):b));
+const TID=new URLSearchParams(location.search).get('t');
+const logoHtml=()=>`<img src="${esc(CONFIG.logo)}" alt="" onerror="this.style.display='none'">`;
+
+function shrink(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext('2d');x.fillStyle='#0b1536';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>no(new Error('img'));i.src=URL.createObjectURL(f)})}
+function proof(f){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const W=i.width,H=i.height,c=document.createElement('canvas');let k=Math.min(1,1280/Math.max(W,H)),q=.6,d;for(let t=0;t<6;t++){c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<220000)break;k*=.8;q-=.05}URL.revokeObjectURL(i.src);ok({d,w:W,h:H})};i.onerror=()=>no(new Error('img'));i.src=URL.createObjectURL(f)})}
+const msg=x=>{x=String(x);if(x==='team')return 'এই নামে আগেই স্কোয়াড আছে।';if(x==='full')return 'সব স্লট পূর্ণ হয়ে গেছে।';
+ if(x.startsWith('dup:')){const[a,b]=x.slice(4).split(',');return 'Channel '+a+' ও '+b+'-এর Screenshot একই ছবি। আলাদা ছবি দাও।'}
+ if(x.startsWith('shot:'))return 'Channel '+x.slice(5)+'-এর Screenshot আগে অন্য স্কোয়াড ব্যবহার করেছে। নিজের ছবি দাও।';
+ if(x.startsWith('uid:'))return 'UID '+x.slice(4)+' দিয়ে আগেই রেজিস্ট্রেশন হয়েছে।';
+ return 'জমা হয়নি। ইন্টারনেট দেখো, অথবা রেজিস্ট্রেশন বন্ধ হয়ে থাকতে পারে।'};
+
+const DEFRULES=['প্রতিটি টুর্নামেন্টে আলাদা রেজিস্ট্রেশন করতে হয়।','প্রতিটি Channel Follow-এর আলাদা Screenshot লাগে, একই ছবি চলবে না।','জমা দেওয়ার পর নাম ও UID বদলানো যাবে না।','Room ID শুধু রেজিস্টার্ড স্কোয়াড দেখতে পাবে, যে ফোনে রেজিস্ট্রেশন করেছে সেখানে। ব্রাউজারের ডেটা মুছো না।','Room ID অন্য কাউকে দেওয়া যাবে না।','হ্যাক, চিট বা ভুয়া তথ্য দিলে স্কোয়াড বাতিল হবে।','Admin-এর সিদ্ধান্তই চূড়ান্ত।'];
+let onCfg=()=>{};
+db.doc('config/app').onSnapshot(q=>{if(!q.exists)return;const c=q.data();
+ if(c.name)CONFIG.by=c.name;if(c.tagline)CONFIG.tagline=c.tagline;if(c.adminWa)CONFIG.adminWa=c.adminWa;if(c.logo)CONFIG.logo=c.logo;if(c.rules&&c.rules.length)CONFIG.rules=c.rules;
+ if(c.accent)document.documentElement.style.setProperty('--gold',c.accent);
+ document.querySelectorAll('.hero img').forEach(i=>{i.src=CONFIG.logo;i.style.display=''});onCfg()},()=>{});
+/* ---------- অ্যাপ: নিচের ট্যাব ---------- */
+const IC={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8l1.2 2.5 2.8.4-2 2 .5 2.8L12 14.3 9.5 15.7l.5-2.8-2-2 2.8-.4L12 8z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7M8 11h7"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.9A8 8 0 1 1 21 12z"/>',
+ dl:'<path d="M12 3v12M7 11l5 5 5-5M5 21h14"/>',
+ reg:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'
+};
+const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const tcard=t=>`<a class="tc${t.featured?' ft':''}" href="#t-${encodeURIComponent(t.id)}">${t.featured?'<i>FEATURED</i>':''}<b>${esc(t.name)}</b><span>${esc(t.date||'')} · ${esc(t.slots)}টি স্কোয়াড</span><em class="${t.open?'on':'off'}">${t.open?'রেজিস্ট্রেশন চালু':'রেজিস্ট্রেশন বন্ধ'}</em></a>`;
+let dip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#ins');if(b)b.hidden=false});
+const installCard=()=>`<div class="card ok"><h2>অ্যাপ ইনস্টল করো</h2><p class="sub">ফোনের হোম স্ক্রিনে অ্যাপ হিসেবে রাখো। Chrome-এর তিন ডট মেনুতে "Install app" বা "Add to Home screen" চাপলেও হবে।</p><button id="ins" class="full" ${dip?'':'hidden'}>ইনস্টল করো</button></div>`;
+function bindInstall(){const b=$('#ins');if(b)b.onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;b.hidden=true}}
+function boot(){
+ if(TID)history.replaceState(null,'','./#t-'+encodeURIComponent(TID));
+ const NAV=[['home','হোম','home','#'],['tn','টুর্নামেন্ট','trophy','#tn'],['cr','Champion Rush','shield','#cr'],['my','আমার টিম','user','#my'],['rl','নিয়ম','book','#rl']];
+ app.innerHTML=`<div id="pg"></div><nav id="tabs">${NAV.map(n=>`<a href="${n[3]}" data-t="${n[0]}">${ico(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>`;
+ let TS=null,feat=null,unmount=null,curKey=null;
+ onCfg=()=>{if(!curKey&&TS!==null)show()};
+ const route=()=>{const h=location.hash;if(h.startsWith('#t-'))return{t:'tn',id:decodeURIComponent(h.slice(3))};return{t:({'#cr':'cr','#tn':'tn','#my':'my','#rl':'rl'})[h]||'home'}};
+ const keyOf=r=>r.t==='cr'?'cr:'+(feat?feat.id:''):r.id?'t:'+r.id:'';
+ const head=s=>`<div class="hero">${logoHtml()}<h1>${esc(CONFIG.by)}</h1><p class="sub">${s}</p></div>`;
+ const bar=(t,s)=>`<div class="bar">${logoHtml()}<div><b>${t}</b><small>${s}</small></div></div>`;
+ const empty=(i,t)=>`<div class="empty">${ico(i)}${t}</div>`;
+ function myList(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cr_reg_')){const m=JSON.parse(localStorage.getItem(k));a.push({id:k.slice(7),...m})}}}catch(_){}return a}
+ function show(){
+  const r=route(),pg=$('#pg');
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===r.t));
+  if(unmount){unmount();unmount=null}
+  curKey=null;
+  if(TS===null){pg.innerHTML=head('লোড হচ্ছে...');return}
+  const others=TS.filter(x=>!feat||x.id!==feat.id);
+  if(r.t==='cr'){
+   pg.innerHTML='<div id="tv"></div>';
+   if(feat){curKey=keyOf(r);unmount=tourView(feat.id,false)}else $('#tv').innerHTML=bar('Champion Rush','শীঘ্রই আসছে')+empty('shield','Champion Rush এখনো চালু হয়নি।');
+  }else if(r.id){
+   pg.innerHTML='<div id="tv"></div>';curKey=keyOf(r);unmount=tourView(r.id,true);
+  }else if(r.t==='tn'){
+   pg.innerHTML=bar('টুর্নামেন্ট','সব টুর্নামেন্ট')+(others.length?others.map(tcard).join(''):empty('trophy','এখনো কোনো টুর্নামেন্ট নেই।'));
+  }else if(r.t==='my'){
+   const m=myList();
+   pg.innerHTML=bar('আমার টিম','তোমার রেজিস্ট্রেশন')+(m.length?m.map(x=>{const t=TS.find(y=>y.id===x.id);return `<a class="tc" href="#t-${encodeURIComponent(x.id)}"><b>${esc(x.team)}</b><span>${esc(t?t.name:'টুর্নামেন্ট')} · স্লট #${esc(x.slot)}</span><em class="on">Confirmed ✓ · চাপলে তথ্য ও Room ID দেখো</em></a>`}).join(''):empty('user','তুমি এখনো কোনো টুর্নামেন্টে রেজিস্ট্রেশন করোনি।'))+`<div class="card"><h2>ফোন বদলেছ বা অ্যাপ মুছেছ?</h2><p class="sub">রেজিস্ট্রেশনের সময় পাওয়া ব্যাকআপ কোড দিয়ে Room ID আবার দেখতে পারবে।</p><label for="rt">টুর্নামেন্ট</label><select id="rt">${TS.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select><label for="rn">টিমের নাম</label><input id="rn" maxlength="40" autocomplete="off"><label for="rk">ব্যাকআপ কোড</label><input id="rk" maxlength="32" autocomplete="off"><div class="err" id="re" role="alert"></div><button class="full" id="rb">ফিরে পাও</button></div>`;
+   $('#rb').onclick=()=>{const id=$('#rt').value,k=$('#rk').value.trim().toLowerCase(),tm=$('#rn').value.trim();if(!/^[0-9a-f]{32}$/.test(k))return $('#re').textContent='32 অক্ষরের কোডটি ঠিকমতো দাও।';if(tm.length<2)return $('#re').textContent='টিমের নাম দাও।';try{localStorage.setItem('cr_reg_'+id,JSON.stringify({slot:'-',team:tm,players:[],logo:'',k,t:Date.now()}));location.hash='#t-'+encodeURIComponent(id)}catch(_){$('#re').textContent='ফোনে সেভ করা যায়নি।'}};
+  }else if(r.t==='rl'){
+   pg.innerHTML=bar('নিয়ম ও সাহায্য','জেনে নাও')+`<div class="card"><h2>সাধারণ নিয়ম</h2><ul>${(CONFIG.rules||DEFRULES).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><a class="wab" href="https://wa.me/${CONFIG.adminWa}" target="_blank" rel="noopener">${ico('chat')}<span>Admin-কে WhatsApp-এ মেসেজ করো</span></a>`+installCard()+`<p class="sub" style="text-align:center;margin-top:28px">© ${esc(CONFIG.by)}</p>`;
+   bindInstall();
+  }else{
+   const ml=(feat&&feat.matches&&feat.matches.list)||[];
+   pg.innerHTML=head(CONFIG.tagline||'অফিসিয়াল টুর্নামেন্ট · সম্পূর্ণ ফ্রি')
+   +(feat?`<div class="banner"><div><span class="chip">FEATURED</span><span class="pill ${feat.open?'on':'off'}">${feat.open?'রেজিস্ট্রেশন চালু':'রেজিস্ট্রেশন বন্ধ'}</span></div><h2>${esc(feat.name)}</h2><p>${esc(feat.date||'')} · ${esc(feat.slots)}টি স্কোয়াড</p><a class="cta" href="#cr">${feat.open?'রেজিস্ট্রেশন করো →':'বিস্তারিত দেখো →'}</a></div>`:`<div class="banner"><span class="chip">COMING SOON</span><h2>শীঘ্রই আসছে</h2><p>নতুন টুর্নামেন্টের জন্য অপেক্ষা করো।</p></div>`)
+   +`<div class="qa"><a href="#cr">${ico('reg')}রেজিস্ট্রেশন</a><a href="#cr">${ico('cal')}ম্যাচ</a><a href="#my">${ico('user')}আমার টিম</a><a href="#rl">${ico('book')}নিয়ম</a></div>`
+   +(ml.length?`<div class="sh">পরবর্তী ম্যাচ${feat.matches.date?' · '+esc(feat.matches.date):''}</div>`+ml.slice(0,4).map(x=>`<div class="mrow2">${ico('cal')}<b>${esc(x.map)}</b><span>${esc(x.time)}</span></div>`).join(''):'')
+   +(others.length?`<div class="sh">আরও টুর্নামেন্ট</div>`+others.slice(0,3).map(tcard).join(''):'')
+   +`<a class="wab" href="https://wa.me/${CONFIG.adminWa}" target="_blank" rel="noopener">${ico('chat')}<span>প্রশ্ন আছে? Admin-কে WhatsApp করো</span></a>`+installCard();
+   bindInstall();
+  }
+ }
+ addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
+ db.collection('tournaments').onSnapshot(q=>{
+  TS=q.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.at||0)-(x.at||0));
+  feat=TS.find(x=>x.featured)||null;
+  if(curKey&&keyOf(route())===curKey)return;
+  show();
+ },e=>{$('#pg').innerHTML='<div class="card ok"><h2>সংযোগ হয়নি</h2><p>কারণ: '+esc(e.code||e.message)+'</p></div>'});
+ show();
+}
+
+/* ---------- একটি টুর্নামেন্টের পেজ ---------- */
+function tourView(TID,back){
+ const B=db.collection('tournaments').doc(TID),KEY='cr_reg_'+TID;
+ let T=null,list=[],me=null,RM=null,unRoom=null;
+ try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+ $('#tv').innerHTML=`${back?'<a class="back" href="#tn">← টুর্নামেন্ট</a>':''}<div class="hero">${logoHtml()}<h1 id="tn"></h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="mt"></div><div id="box"></div><div id="sqc" hidden><div class="gh"><span class="tag" id="tg"></span><span class="cnt" id="cnt"></span></div><div class="paper"><i class="tape"></i><div class="grid" id="grid"></div></div></div><div id="mine"></div>`;
+ const note=e=>{let n=$('#cerr');if(!n){$('#mt').insertAdjacentHTML('beforebegin','<div class="card ok" id="cerr" style="border-color:var(--no)"></div>');n=$('#cerr')}n.textContent='সংযোগ হয়নি: '+(e.code||e.message)};
+ const chans=()=>((T&&T.channels&&T.channels.length)?T.channels:CONFIG.channels).filter(c=>c.u);
+
+ const U=[B.onSnapshot(q=>{T=q.exists?q.data():null;if(!T){$('#box').innerHTML='<div class="card ok"><h2>টুর্নামেন্ট পাওয়া যায়নি</h2></div>';return}draw();watchRoom()},note),
+ B.collection('squads').onSnapshot(q=>{list=q.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);draw()},note)];
+
+ async function watchRoom(){if(!me||!me.k||unRoom)return;const h=(await sha(me.k)).slice(0,40);unRoom=B.collection('rooms').doc(h).onSnapshot(q=>{RM=q.exists?q.data():null;$('#mt').innerHTML=matchHtml()},()=>{})}
+
+ function matchHtml(){const M=T&&T.matches,m=M&&M.list;if(!m||!m.length)return '';
+  return `<div class="mc"><div class="md"><span>${esc(M.date)}</span><b>${m.length} MATCHES</b></div>`+
+  m.map((x,i)=>`<div class="mx"><span class="ml">MATCH ${i+1} OF ${m.length}</span><div class="mr"><h3>${esc(x.map)}</h3><div><small>MATCH START TIME</small><strong>${esc(x.time)}</strong></div></div><div class="rm">${((q)=>q&&q.room?`🔓 Room ID: <b>${esc(q.room)}</b> · Password: <b>${esc(q.pass)}</b>`:'🔒 Room ID ও Password রেজিস্টার্ড স্কোয়াড ম্যাচের 10 মিনিট আগে এখানে পাবে।')(RM&&RM.list&&RM.list[i])}</div></div>`).join('')+
+  `<div class="mp">${m.map((x,i)=>`<div class="pol"><div class="mi"><i>M${i+1}</i></div><b>${esc(x.map)}</b><span>${esc(x.time)}</span></div>`).join('')}</div></div>`}
+
+ function draw(){
+  if(!T)return;
+  const MAX=T.slots,box=$('#box');
+  if(me&&T.resetAt&&(me.t||0)<T.resetAt){me=null;try{localStorage.removeItem(KEY)}catch(_){}if(unRoom){unRoom();unRoom=null}RM=null;box.dataset.s=''}
+  $('#tn').textContent=T.name;$('#tg').textContent=T.name;
+  $('#mt').innerHTML=matchHtml();
+  $('#cnt').textContent=(list.length>=MAX?MAX:list.length+'/'+MAX)+' TEAMS';
+  $('#sqc').hidden=!(list.length>=MAX||T.showList);
+  $('#grid').innerHTML=Array.from({length:MAX},(_,i)=>{const s=list.find(x=>x.n==i+1);return s?`<div class="sq"><i>#${i+1}</i><img src="${esc(s.logo)}" alt=""><b>${esc(s.team)}</b></div>`:`<div class="sq e"><i>#${i+1}</i><b>খালি</b></div>`}).join('');
+  const st=me?'me':list.length>=MAX?'full':!T.open?'closed':'form';
+  if(box.dataset.s===st)return;box.dataset.s=st;
+  box.innerHTML=st==='form'?formHtml():st==='me'?'':`<div class="card ok"><h2>${st==='full'?'সব স্লট পূর্ণ':'রেজিস্ট্রেশন বন্ধ'}</h2></div>`;
+  $('#mine').innerHTML=st==='me'?meHtml():'';
+  if(st==='form')bindForm();
+  if(st==='me'&&$('#shr'))$('#shr').onclick=share;
+ }
+ function waLink(){const t=T.name+'\nস্লট: #'+me.slot+'\nTeam: '+me.team+'\n'+me.players.map((p,i)=>(i+1)+') '+p.n+' - '+p.u).join('\n');return 'https://wa.me/'+CONFIG.adminWa+'?text='+encodeURIComponent(t)}
+ function meHtml(){return `<div class="card ok me"><h2>তোমার টিমের তথ্য · Confirmed ✓</h2><div class="id">স্লট #${me.slot}</div>${me.logo?`<img src="${esc(me.logo)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:16px;margin:6px 0">`:''}<p style="text-align:center"><b style="font-size:20px">${esc(me.team)}</b></p>${me.players.map((p,i)=>`<p>${i+1}) ${esc(p.n)} · ${esc(p.u)}</p>`).join('')}<button class="wa" id="shr" style="width:100%;border:0;font:inherit;font-weight:600;cursor:pointer">স্লট কার্ড শেয়ার করো (লোগো ও নাম সহ)</button><a class="wa" href="${waLink()}" target="_blank" rel="noopener">WhatsApp-এ Admin-কে তথ্য পাঠাও</a><div style="text-align:left;margin-top:14px"><small class="sub">ব্যাকআপ কোড, Screenshot নিয়ে রেখো (ফোন বদলালে Room ID ফিরে পাবে):</small><code style="display:block;word-break:break-all;color:var(--gold2);margin-top:4px">${esc(me.k||'')}</code></div><p class="sub" style="margin-top:12px">🔒 তথ্য লক করা, বদলানো যাবে না। এই বাটনে চেপে তথ্য পাঠাও, তাহলেই রেজিস্ট্রেশন গণ্য হবে। এই তথ্য শুধু তোমার ফোনে আছে। একটি Screenshot নিয়ে রেখো।</p></div>`}
+ function formHtml(){const rules=['একটি স্কোয়াডে 5 জন প্লেয়ার (5 নম্বর ঐচ্ছিক)।','জমা দেওয়ার পর নাম ও UID বদলানো যাবে না।','আগে যারা রেজিস্ট্রেশন করবে তারা আগের স্লট পাবে।','মোট '+T.slots+'টি স্কোয়াড নেওয়া হবে।'];return `
+ <div class="card"><h2>নিয়মাবলি</h2><ul>${rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+ <form id="f" novalidate>
+ ${T.needProof!==false?`<div class="card"><h2>ধাপ 1: Channel Follow করো</h2>
+ ${chans().map(c=>`<a class="ch" href="${esc(c.u)}" target="_blank" rel="noopener"><span>${esc(c.n)}</span><span>Follow</span></a>`).join('')}
+ <p class="sub" style="margin:12px 0 0">প্রতিটি Channel Follow করার আলাদা Screenshot দাও। একই ছবি দুইবার বা অন্য স্কোয়াডের ছবি চলবে না।</p>
+ ${chans().map((c,i)=>`<label for="sh${i}">${esc(c.n)}-এর Screenshot</label><input id="sh${i}" type="file" accept="image/*"><img class="th" id="th${i}" alt="">`).join('')}</div>`:''}
+ <div class="card"><h2>ধাপ 2: স্কোয়াডের তথ্য</h2>
+ <label for="team">Squad / Team Name</label><input id="team" maxlength="40" autocomplete="off">
+ <label for="logo">Team Logo (ছবি)</label><input id="logo" type="file" accept="image/*"><img id="prev" alt="Logo preview">
+ ${[1,2,3,4,5].map(n=>`<div class="pl"><b>Player ${n}${n==5?' (ঐচ্ছিক)':''}</b><input id="ign${n}" placeholder="Game Name / IGN" maxlength="40" autocomplete="off" aria-label="Player ${n} IGN"><input id="uid${n}" placeholder="Free Fire UID" inputmode="numeric" maxlength="14" autocomplete="off" aria-label="Player ${n} UID"></div>`).join('')}
+ <p class="sub" style="margin:8px 0 0">Player 5 না থাকলে নাম ও UID দুটোই খালি রাখো।</p>
+ <div class="err" id="err" role="alert"></div><button class="full" id="go">রেজিস্ট্রেশন জমা দাও</button></div></form>`}
+ function bindForm(){
+  (T.needProof!==false?chans():[]).forEach((_,i)=>{$('#sh'+i).onchange=()=>{const f=$('#sh'+i).files[0],t=$('#th'+i);if(f){t.src=URL.createObjectURL(f);t.style.display='block'}else t.style.display='none'}});
+  $('#logo').onchange=()=>{const f=$('#logo').files[0],p=$('#prev');if(f){p.src=URL.createObjectURL(f);p.style.display='block'}else p.style.display='none'};
+  $('#f').onsubmit=submit;
+ }
+ async function share(){
+  await document.fonts.ready;
+  const c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#1b2d6b');g.addColorStop(1,'#0a1330');x.fillStyle=g;x.fillRect(0,0,800,1000);
+  x.textAlign='center';x.fillStyle='#ffd873';x.font='700 80px Teko,sans-serif';x.fillText(T.name,400,130,740);
+  x.fillStyle='#98a4cf';x.font='30px sans-serif';x.fillText(CONFIG.by+' Free Fire Tournament',400,185);
+  x.fillStyle='#f2b632';x.font='700 130px Teko,sans-serif';x.fillText('SLOT #'+me.slot,400,350);
+  if(me.logo){const i=new Image();i.src=me.logo;await i.decode();const k=Math.min(380/i.width,380/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,400-w/2,400+(380-h)/2,w,h)}
+  x.fillStyle='#eef1fb';x.font='700 54px sans-serif';x.fillText(me.team,400,875,720);
+  x.fillStyle='#3fcf8e';x.font='34px sans-serif';x.fillText('Registration Confirmed',400,945);
+  const b=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([b],'slot'+me.slot+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:T.name+': আমরা স্লট #'+me.slot+' নিয়েছি - '+me.team});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();
+ }
+ async function submit(e){
+  e.preventDefault();
+  const MAX=T.slots,v=id=>$('#'+id).value.trim(),err=m=>{$('#err').textContent=m},btn=$('#go'),NP=T.needProof!==false,CH=NP?chans():[];
+  const team=v('team'),f=$('#logo').files[0],pl=[1,2,3,4,5].map(n=>({n:v('ign'+n),u:v('uid'+n)}));
+  const sf=CH.map((_,i)=>$('#sh'+i).files[0]);
+  if(sf.some(x=>!x||!x.type.startsWith('image/')||x.size>10*1024*1024))return err('প্রতিটি Channel-এর আলাদা Screenshot দাও (প্রতিটি 10 MB-এর কম)।');
+  if(!team)return err('Squad / Team Name দাও।');
+  if(!f||!f.type.startsWith('image/'))return err('Team Logo-র ছবি দাও।');
+  for(let i=0;i<5;i++){const p=pl[i];
+   if(i<4&&(!p.n||!p.u))return err('Player '+(i+1)+'-এর নাম ও UID দুটোই দাও।');
+   if(i==4&&(!p.n)!=(!p.u))return err('Player 5 দিলে নাম ও UID দুটোই দাও, না থাকলে দুটোই খালি রাখো।');
+   if(p.u&&!/^\d{6,14}$/.test(p.u))return err('Player '+(i+1)+'-এর UID শুধু সংখ্যা হবে (6-14 অঙ্ক)।')}
+  const ps=pl.filter(p=>p.u);
+  if(new Set(ps.map(p=>p.u)).size<ps.length)return err('একই UID দুইবার দেওয়া হয়েছে।');
+  if(!confirm('ভুল থাকলে পরে বদলানো যাবে না। জমা দেবে?'))return;
+  btn.disabled=true;btn.textContent='জমা হচ্ছে...';err('');
+  try{
+   const raw=await Promise.all(sf.map(x=>x.arrayBuffer().then(sha)));
+   for(let i=0;i<raw.length;i++)for(let j=i+1;j<raw.length;j++)if(raw[i]===raw[j])throw 'dup:'+(i+1)+','+(j+1);
+   const sid=raw.map(h=>h.slice(0,40)),uh=await Promise.all(ps.map(p=>sha(p.u).then(h=>h.slice(0,40))));
+   const chk=await Promise.all([...sid.map(i=>B.collection('shots').doc(i).get()),...uh.map(i=>B.collection('uids').doc(i).get())]),bad=chk.findIndex(x=>x.exists);
+   if(bad>-1)throw bad<sid.length?'shot:'+(bad+1):'uid:'+ps[bad-sid.length].u;
+   const pr=await Promise.all(sf.map(proof)),logo=await shrink(f),K=hex(crypto.getRandomValues(new Uint8Array(16))),mh=(await sha(K)).slice(0,40);let slot=0;
+   for(let t=0;t<MAX&&!slot;t++){
+    const sn=await B.collection('squads').get(),used=new Set(sn.docs.map(d=>d.id));
+    if(sn.docs.some(d=>String(d.data().team).toLowerCase()===team.toLowerCase()))throw 'team';
+    let n=1;while(used.has(String(n)))n++;
+    if(n>MAX)throw 'full';
+    const b=db.batch();
+    b.set(B.collection('squads').doc(String(n)),{team,logo,at:Date.now()});
+    if(NP)b.set(B.collection('proofs').doc(String(n)),{s:pr.map(x=>x.d),m:pr.map(x=>x.w+'x'+x.h),at:Date.now()});
+    b.set(B.collection('members').doc(String(n)),{h:mh});
+    sid.forEach(i=>b.set(B.collection('shots').doc(i),{r:1}));uh.forEach(i=>b.set(B.collection('uids').doc(i),{r:1}));
+    try{await b.commit();slot=n}catch(x){if(x.code!=='permission-denied')throw x}
+   }
+   if(!slot)throw 'deny';
+   me={slot,team,players:ps,logo,k:K,t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}
+   draw();watchRoom();
+  }catch(x){console.error(x);btn.disabled=false;btn.textContent='রেজিস্ট্রেশন জমা দাও';err(msg(x))}
+ }
+ return()=>{U.forEach(f=>f());if(unRoom){unRoom();unRoom=null}}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
+</script>
+</body>
+</html>
