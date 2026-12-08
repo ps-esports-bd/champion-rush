@@ -99,6 +99,7 @@ const db=firebase.firestore(),$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async b=>hex(await crypto.subtle.digest('SHA-256',typeof b==='string'?new TextEncoder().encode(b):b));
+const VER='v5';
 const TID=new URLSearchParams(location.search).get('t');
 const logoHtml=()=>`<img src="${esc(CONFIG.logo)}" alt="" onerror="this.style.display='none'">`;
 
@@ -165,7 +166,7 @@ function boot(){
    pg.innerHTML=bar('আমার টিম','তোমার রেজিস্ট্রেশন')+(m.length?m.map(x=>{const t=TS.find(y=>y.id===x.id);return `<a class="tc" href="#t-${encodeURIComponent(x.id)}"><b>${esc(x.team)}</b><span>${esc(t?t.name:'টুর্নামেন্ট')} · স্লট #${esc(x.slot)}</span><em class="on">Confirmed ✓ · চাপলে তথ্য ও Room ID দেখো</em></a>`}).join(''):empty('user','তুমি এখনো কোনো টুর্নামেন্টে রেজিস্ট্রেশন করোনি।'))+`<div class="card"><h2>ফোন বদলেছ বা অ্যাপ মুছেছ?</h2><p class="sub">রেজিস্ট্রেশনের সময় পাওয়া ব্যাকআপ কোড দিয়ে Room ID আবার দেখতে পারবে।</p><label for="rt">টুর্নামেন্ট</label><select id="rt">${TS.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select><label for="rn">টিমের নাম</label><input id="rn" maxlength="40" autocomplete="off"><label for="rk">ব্যাকআপ কোড</label><input id="rk" maxlength="32" autocomplete="off"><div class="err" id="re" role="alert"></div><button class="full" id="rb">ফিরে পাও</button></div>`;
    $('#rb').onclick=()=>{const id=$('#rt').value,k=$('#rk').value.trim().toLowerCase(),tm=$('#rn').value.trim();if(!/^[0-9a-f]{32}$/.test(k))return $('#re').textContent='32 অক্ষরের কোডটি ঠিকমতো দাও।';if(tm.length<2)return $('#re').textContent='টিমের নাম দাও।';try{localStorage.setItem('cr_reg_'+id,JSON.stringify({slot:'-',team:tm,players:[],logo:'',k,t:Date.now()}));location.hash='#t-'+encodeURIComponent(id)}catch(_){$('#re').textContent='ফোনে সেভ করা যায়নি।'}};
   }else if(r.t==='rl'){
-   pg.innerHTML=bar('নিয়ম ও সাহায্য','জেনে নাও')+`<div class="card"><h2>সাধারণ নিয়ম</h2><ul>${(CONFIG.rules||DEFRULES).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><a class="wab" href="https://wa.me/${CONFIG.adminWa}" target="_blank" rel="noopener">${ico('chat')}<span>Admin-কে WhatsApp-এ মেসেজ করো</span></a>`+installCard()+`<p class="sub" style="text-align:center;margin-top:28px">© ${esc(CONFIG.by)}</p>`;
+   pg.innerHTML=bar('নিয়ম ও সাহায্য','জেনে নাও')+`<div class="card"><h2>সাধারণ নিয়ম</h2><ul>${(CONFIG.rules||DEFRULES).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><a class="wab" href="https://wa.me/${CONFIG.adminWa}" target="_blank" rel="noopener">${ico('chat')}<span>Admin-কে WhatsApp-এ মেসেজ করো</span></a>`+installCard()+`<p class="sub" style="text-align:center;margin-top:28px">© ${esc(CONFIG.by)} · ${VER}</p>`;
    bindInstall();
   }else{
    const ml=(feat&&feat.matches&&feat.matches.list)||[];
@@ -273,29 +274,30 @@ function tourView(TID,back){
   if(new Set(ps.map(p=>p.u)).size<ps.length)return err('একই UID দুইবার দেওয়া হয়েছে।');
   if(!confirm('ভুল থাকলে পরে বদলানো যাবে না। জমা দেবে?'))return;
   btn.disabled=true;btn.textContent='জমা হচ্ছে...';err('');
+  let step='শুরু',lastE=null;
   try{
-   const raw=await Promise.all(sf.map(x=>x.arrayBuffer().then(sha)));
+   step='hash';const raw=await Promise.all(sf.map(x=>x.arrayBuffer().then(sha)));
    for(let i=0;i<raw.length;i++)for(let j=i+1;j<raw.length;j++)if(raw[i]===raw[j])throw 'dup:'+(i+1)+','+(j+1);
    const sid=raw.map(h=>h.slice(0,40)),uh=await Promise.all(ps.map(p=>sha(p.u).then(h=>h.slice(0,40))));
-   const chk=await Promise.all([...sid.map(i=>B.collection('shots').doc(i).get()),...uh.map(i=>B.collection('uids').doc(i).get())]),bad=chk.findIndex(x=>x.exists);
+   step='check';const chk=await Promise.all([...sid.map(i=>B.collection('shots').doc(i).get()),...uh.map(i=>B.collection('uids').doc(i).get())]),bad=chk.findIndex(x=>x.exists);
    if(bad>-1)throw bad<sid.length?'shot:'+(bad+1):'uid:'+ps[bad-sid.length].u;
-   const pr=await Promise.all(sf.map(proof)),logo=await shrink(f),K=hex(crypto.getRandomValues(new Uint8Array(16))),mh=(await sha(K)).slice(0,40);let slot=0;
+   step='image';const pr=await Promise.all(sf.map(proof)),logo=await shrink(f),K=hex(crypto.getRandomValues(new Uint8Array(16))),mh=(await sha(K)).slice(0,40);let slot=0;
    for(let t=0;t<MAX&&!slot;t++){
     const sn=await B.collection('squads').get(),used=new Set(sn.docs.map(d=>d.id));
     if(sn.docs.some(d=>String(d.data().team).toLowerCase()===team.toLowerCase()))throw 'team';
     let n=1;while(used.has(String(n)))n++;
     if(n>MAX)throw 'full';
-    const b=db.batch();
+    step='write';const b=db.batch();
     b.set(B.collection('squads').doc(String(n)),{team,logo,at:Date.now()});
     if(NP)b.set(B.collection('proofs').doc(String(n)),{s:pr.map(x=>x.d),m:pr.map(x=>x.w+'x'+x.h),at:Date.now()});
     b.set(B.collection('members').doc(String(n)),{h:mh});
     sid.forEach(i=>b.set(B.collection('shots').doc(i),{r:1}));uh.forEach(i=>b.set(B.collection('uids').doc(i),{r:1}));
-    try{await b.commit();slot=n}catch(x){if(x.code!=='permission-denied')throw x}
+    try{await b.commit();slot=n}catch(x){if(x.code!=='permission-denied')throw x;lastE=x}
    }
-   if(!slot)throw 'deny';
+   if(!slot)throw lastE||'deny';
    me={slot,team,players:ps,logo,k:K,t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}
    draw();watchRoom();
-  }catch(x){console.error(x);btn.disabled=false;btn.textContent='রেজিস্ট্রেশন জমা দাও';err(msg(x))}
+  }catch(x){console.error(x);btn.disabled=false;btn.textContent='রেজিস্ট্রেশন জমা দাও';err(msg(x)+(typeof x==='string'&&x!=='deny'?'':' ['+step+': '+(x&&(x.code||x.message)||x)+']')+' ('+VER+')')}
  }
  return()=>{U.forEach(f=>f());if(unRoom){unRoom();unRoom=null}}
 }
