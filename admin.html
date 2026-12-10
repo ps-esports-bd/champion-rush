@@ -88,7 +88,7 @@ async function manage(id,keep){
  try{
   const [t,sq,ms]=await Promise.all([B().get(),B().collection('squads').get(),B().collection('members').get()]);
   if(!t.exists){sel=null;return home()}
-  T=t.data();if(!T.matches)T.matches={date:'',list:[]};if(!T.matches.list)T.matches.list=[];
+  T=t.data();if(!T.matches)T.matches={date:'',list:[]};if(!T.matches.list)T.matches.list=[];RKM=ranksToMap(T.ranks);
   squads=sq.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);
   members=ms.docs.map(d=>({n:+d.id,h:d.data().h}));
   rooms=[];if(members.length){const r=await B().collection('rooms').doc(members[0].h).get();if(r.exists)rooms=r.data().list||[]}
@@ -97,14 +97,15 @@ async function manage(id,keep){
  }catch(e){fail(e)}
 }
 function collect(){
- if($('#tn')){T.name=$('#tn').value.trim();T.date=$('#td').value.trim();chs=[0,1,2,3].map(i=>({n:'Channel '+(i+1),u:$('#ch'+i).value.trim()}))}
+ if(document.querySelector('.rk')){document.querySelectorAll('.rk').forEach(i=>{const v=parseInt(i.value,10);RKM[rkp][i.dataset.n]=v>0?v:0})}
+ if($('#tn')){T.name=$('#tn').value.trim();T.date=$('#td').value.trim();T.startAt=$('#ts').value?new Date($('#ts').value).getTime():null;T.startLabel=$('#tl').value.trim();T.prize={p1:$('#p1').value.trim(),p2:$('#p2').value.trim(),p3:$('#p3').value.trim()};chs=[0,1,2,3].map(i=>({n:'Channel '+(i+1),u:$('#ch'+i).value.trim()}))}
  if($('#dt')){T.matches.date=$('#dt').value.trim();const n=document.querySelectorAll('.mrow').length;T.matches.list=[];for(let i=0;i<n;i++)T.matches.list.push({map:$('#mp'+i).value.trim(),time:$('#tm'+i).value.trim()})}
  if($('#rm0'))rooms=T.matches.list.map((_,i)=>({room:$('#rm'+i).value.trim(),pass:$('#pw'+i).value.trim()}));
 }
 const roomsList=()=>T.matches.list.map((_,i)=>rooms[i]||{room:'',pass:''});
 function go(x){collect();sec=x;drawM()}
 function drawM(){
- const n=squads.length,secs=[['info','তথ্য'],['match','ম্যাচ'],['room','Room ID'],['sq','স্কোয়াড ('+n+')'],['set','অপশন']];
+ const n=squads.length,secs=[['info','তথ্য'],['match','ম্যাচ'],['room','Room ID'],['sq','স্কোয়াড ('+n+')'],['rank','র‍্যাংক'],['set','অপশন']];
  app.innerHTML=`<div class="row hd">${tab==='cr'?'<span></span>':'<button class="g sm" onclick="home()">← সব টুর্নামেন্ট</button>'}<button class="g sm" onclick="auth.signOut()">Logout</button></div>
  <h1>${esc(T.name)} ${T.featured?'<span class="star">FEATURED</span>':''}</h1>
  <div class="stats"><div><b>${n}/${T.slots}</b><small>স্কোয়াড</small></div><div><b>${T.matches.list.length}</b><small>ম্যাচ</small></div><div><b class="${T.open?'on':'off'}">${T.open?'চালু':'বন্ধ'}</b><small>রেজিস্ট্রেশন</small></div></div>
@@ -113,7 +114,8 @@ function drawM(){
  ${secHtml()}`;
 }
 function secHtml(){
- if(sec==='info')return `<div class="card"><h2>টুর্নামেন্টের তথ্য</h2><label for="tn">নাম</label><input id="tn" value="${esc(T.name)}" maxlength="40"><label for="td">তারিখ</label><input id="td" value="${esc(T.date)}" maxlength="30"><label>WhatsApp Channel-এর লিংক</label>${chs.map((c,i)=>`<input id="ch${i}" placeholder="Channel ${i+1} লিংক (https://whatsapp.com/channel/...)" value="${esc(c.u)}">`).join('')}<div class="row"><button onclick="saveInfo()">সেভ করো</button></div></div>`;
+ if(sec==='rank')return rankHtml();
+ if(sec==='info')return `<div class="card"><h2>টুর্নামেন্টের তথ্য</h2><label for="tn">নাম</label><input id="tn" value="${esc(T.name)}" maxlength="40"><label for="td">তারিখ</label><input id="td" value="${esc(T.date)}" maxlength="30"><label>WhatsApp Channel-এর লিংক</label>${chs.map((c,i)=>`<input id="ch${i}" placeholder="Channel ${i+1} লিংক (https://whatsapp.com/channel/...)" value="${esc(c.u)}">`).join('')}<label for="ts">শুরুর সময় (কাউন্টডাউন চলবে)</label><input id="ts" type="datetime-local" value="${T.startAt?toLocalInput(T.startAt):''}"><label for="tl">কাউন্টডাউনের লেখা</label><input id="tl" maxlength="40" placeholder="ম্যাচ শুরু হতে বাকি" value="${esc(T.startLabel||'')}"><label>প্রাইজ মানি (শুধু সংখ্যা, টাকায়)</label><div class="two"><input id="p1" inputmode="numeric" placeholder="1st প্রাইজ" value="${esc((T.prize||{}).p1)}"><input id="p2" inputmode="numeric" placeholder="2nd প্রাইজ" value="${esc((T.prize||{}).p2)}"></div><input id="p3" inputmode="numeric" placeholder="3rd প্রাইজ" value="${esc((T.prize||{}).p3)}"><p class="mu">এন্ট্রি সবসময় ফ্রি, তাই কোনো ফি-র ঘর নেই।</p><div class="row"><button onclick="saveInfo()">সেভ করো</button></div></div>`;
  if(sec==='match')return `<datalist id="maps"><option value="Bermuda"><option value="Purgatory"><option value="Kalahari"><option value="Alpine"><option value="NeXTerra"><option value="Solara"></datalist>
  <div class="card"><h2>ম্যাচের তারিখ</h2><input id="dt" placeholder="6 Dec 2026" value="${esc(T.matches.date)}"></div>
  ${T.matches.list.map((x,i)=>`<div class="card mrow"><div class="row hd" style="margin:0"><b>ম্যাচ ${i+1}</b><button class="d sm" onclick="delMatch(${i})">বাদ দাও</button></div><div class="two"><input id="mp${i}" list="maps" placeholder="ম্যাপ" value="${esc(x.map)}"><input id="tm${i}" placeholder="সময় (6:00 PM)" value="${esc(x.time)}"></div></div>`).join('')}
@@ -130,7 +132,7 @@ function addMatch(){collect();T.matches.list.push({map:'',time:''});rooms.push({
 function delMatch(i){collect();T.matches.list.splice(i,1);rooms.splice(i,1);drawM()}
 async function saveInfo(){
  collect();if(T.name.length<2)return alert('নাম দাও।');
- try{await B().update({name:T.name,date:T.date,channels:chs.filter(c=>c.u)});alert('সেভ হয়েছে।');drawM()}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
+ try{await B().update({name:T.name,date:T.date,channels:chs.filter(c=>c.u),startAt:T.startAt,startLabel:T.startLabel||'',prize:T.prize});alert('সেভ হয়েছে।');drawM()}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
 }
 async function saveMatches(){
  collect();if(T.matches.list.some(x=>!x.map||!x.time))return alert('প্রতিটি ম্যাচে ম্যাপ ও সময় দাও।');
@@ -216,6 +218,29 @@ async function saveCfg(){
  try{await db.doc('config/app').set({name,tagline,adminWa,accent,rules,at:Date.now()},{merge:true});alert('সেভ হয়েছে, অ্যাপে সাথে সাথে দেখাবে।')}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
 }
 async function tglProof(){try{await B().update({needProof:T.needProof===false});manage(sel,1)}catch(e){alert('হয়নি: '+(e.code||e.message))}}
+
+let rkp='day',RKM={day:{},week:{},month:{},year:{}};
+const PER=[['day','দিন'],['week','সপ্তাহ'],['month','মাস'],['year','বছর']];
+function toLocalInput(ms){const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
+function ranksToMap(R){const m={day:{},week:{},month:{},year:{}};PER.forEach(([k])=>((R&&R[k])||[]).forEach((id,i)=>{m[k][id]=i+1}));return m}
+function mapToRanks(){const R={};PER.forEach(([k])=>{R[k]=Object.entries(RKM[k]).filter(([,v])=>v>0).sort((a,b)=>a[1]-b[1]).map(([id])=>id)});return R}
+function rankHtml(){
+ const cur=PER.find(p=>p[0]===rkp)[1];
+ return `<div class="tabs">${PER.map(p=>`<button class="${rkp===p[0]?'on':''}" onclick="setRk('${p[0]}')">${p[1]}</button>`).join('')}</div>
+ <div class="card"><h2>${cur}-এর টপ র‍্যাংক</h2><p class="mu">কে কত নম্বরে আছে সংখ্যা বসাও (1, 2, 3...)। ফাঁকা রাখলে র‍্যাংকে আসবে না। পয়েন্ট দেখানো হবে না, শুধু নম্বর।</p>
+ ${squads.length?squads.map(q=>`<div class="sq"><img src="${esc(q.logo)}" alt=""><div><b>${esc(q.team)}</b></div><input class="rk" data-n="${q.n}" type="number" min="1" max="99" inputmode="numeric" style="width:72px;margin:0" aria-label="র‍্যাংক" value="${RKM[rkp][q.n]||''}"></div>`).join(''):'<p class="mu">কোনো স্কোয়াড নেই।</p>'}
+ <div class="row"><button onclick="saveRanks()">সেভ করো</button><button class="g" onclick="clearRank()">এই র‍্যাংক মুছো</button></div></div>`;
+}
+function setRk(p){collect();rkp=p;drawM()}
+async function saveRanks(){
+ collect();const vals=Object.values(RKM[rkp]).filter(v=>v>0);
+ if(new Set(vals).size<vals.length)return alert('একই র‍্যাংক দুজনকে দেওয়া যাবে না।');
+ try{T.ranks=mapToRanks();await B().update({ranks:T.ranks});alert('র‍্যাংক সেভ হয়েছে, সবার ফোনে দেখাবে।')}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
+}
+async function clearRank(){
+ if(!confirm('এই সময়ের র‍্যাংক মুছবে?'))return;
+ RKM[rkp]={};try{T.ranks=mapToRanks();await B().update({ranks:T.ranks});drawM()}catch(e){alert('হয়নি: '+(e.code||e.message))}
+}
 </script>
 </body>
 </html>

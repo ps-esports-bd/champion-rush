@@ -75,6 +75,11 @@ button:disabled{opacity:.5}.full{width:100%;margin-top:18px;font-size:18px}
 .wab{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0f3a2a,var(--bg2));border:1px solid #1d6b4a;border-radius:14px;padding:14px;margin:14px 0;color:var(--tx);text-decoration:none;font-weight:600}.wab svg{width:26px;height:26px;color:var(--ok);flex:none}
 .tc{transition:transform .15s}.tc:active{transform:scale(.98)}
 [hidden]{display:none!important}
+.cd{background:linear-gradient(135deg,#1b2d6b,#0d1838);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;margin:14px 0}.cd small{color:var(--mu);display:block}.cd b{font:700 42px/1.1 Teko,sans-serif;color:var(--gold2);letter-spacing:.06em}
+.cd.sm{background:#0006;margin:0 0 12px;padding:8px}.cd.sm b{font-size:30px}
+.prize{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}.pzh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.pzh h2{margin:0}.pz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pz div{background:#0d1838;border:1px solid var(--line);border-radius:12px;text-align:center;padding:8px 2px}.pz small{color:var(--mu);display:block}.pz b{font:700 26px Teko,sans-serif;color:var(--gold2)}
+.rkt{display:flex;gap:6px;margin:6px 0 10px}.rkt button{flex:1;background:#0d1838;color:var(--mu);border:1px solid var(--line);padding:8px 4px}.rkt button.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.rk{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.rk img{width:44px;height:44px;border-radius:10px;object-fit:cover}.rk b{flex:1}.no{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 20px Teko,sans-serif;background:#0d1838;border:1px solid var(--line);color:var(--mu)}.no.n1{background:#f2b632;color:#1a1300;border-color:#f2b632}.no.n2{background:#cfd6e6;color:#1a1300;border-color:#cfd6e6}.no.n3{background:#c48a4a;color:#1a1300;border-color:#c48a4a}
 </style>
 </head>
 <body>
@@ -99,7 +104,11 @@ const db=firebase.firestore(),$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async b=>hex(await crypto.subtle.digest('SHA-256',typeof b==='string'?new TextEncoder().encode(b):b));
-const VER='v5';
+const VER='v6';
+const fmtCd=ts=>{let d=Math.floor((ts-Date.now())/1000);if(d<=0)return 'শুরু হয়েছে';const D=Math.floor(d/86400);d%=86400;const H=Math.floor(d/3600),M=Math.floor(d%3600/60),S=d%60,p=n=>String(n).padStart(2,'0');return (D?D+' দিন ':'')+p(H)+':'+p(M)+':'+p(S)};
+setInterval(()=>document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=fmtCd(+el.dataset.cd)}),1000);
+const prizeLine=pz=>{pz=pz||{};const a=[['1st',pz.p1],['2nd',pz.p2],['3rd',pz.p3]].filter(x=>x[1]).map(x=>x[0]+' '+esc(x[1])+'৳');return a.length?a.join(' · '):''};
+const bannerExtra=f=>(f.startAt?`<div class="cd sm"><small>${esc(f.startLabel||'শুরু হতে বাকি')}</small><b data-cd="${f.startAt}">${fmtCd(f.startAt)}</b></div>`:'')+(prizeLine(f.prize)?`<p>প্রাইজ: ${prizeLine(f.prize)} · এন্ট্রি ফ্রি</p>`:'');
 const TID=new URLSearchParams(location.search).get('t');
 const logoHtml=()=>`<img src="${esc(CONFIG.logo)}" alt="" onerror="this.style.display='none'">`;
 
@@ -171,7 +180,7 @@ function boot(){
   }else{
    const ml=(feat&&feat.matches&&feat.matches.list)||[];
    pg.innerHTML=head(CONFIG.tagline||'অফিসিয়াল টুর্নামেন্ট · সম্পূর্ণ ফ্রি')
-   +(feat?`<div class="banner"><div><span class="chip">FEATURED</span><span class="pill ${feat.open?'on':'off'}">${feat.open?'রেজিস্ট্রেশন চালু':'রেজিস্ট্রেশন বন্ধ'}</span></div><h2>${esc(feat.name)}</h2><p>${esc(feat.date||'')} · ${esc(feat.slots)}টি স্কোয়াড</p><a class="cta" href="#cr">${feat.open?'রেজিস্ট্রেশন করো →':'বিস্তারিত দেখো →'}</a></div>`:`<div class="banner"><span class="chip">COMING SOON</span><h2>শীঘ্রই আসছে</h2><p>নতুন টুর্নামেন্টের জন্য অপেক্ষা করো।</p></div>`)
+   +(feat?`<div class="banner"><div><span class="chip">FEATURED</span><span class="pill ${feat.open?'on':'off'}">${feat.open?'রেজিস্ট্রেশন চালু':'রেজিস্ট্রেশন বন্ধ'}</span></div><h2>${esc(feat.name)}</h2><p>${esc(feat.date||'')} · ${esc(feat.slots)}টি স্কোয়াড</p>${bannerExtra(feat)}<a class="cta" href="#cr">${feat.open?'রেজিস্ট্রেশন করো →':'বিস্তারিত দেখো →'}</a></div>`:`<div class="banner"><span class="chip">COMING SOON</span><h2>শীঘ্রই আসছে</h2><p>নতুন টুর্নামেন্টের জন্য অপেক্ষা করো।</p></div>`)
    +`<div class="qa"><a href="#cr">${ico('reg')}রেজিস্ট্রেশন</a><a href="#cr">${ico('cal')}ম্যাচ</a><a href="#my">${ico('user')}আমার টিম</a><a href="#rl">${ico('book')}নিয়ম</a></div>`
    +(ml.length?`<div class="sh">পরবর্তী ম্যাচ${feat.matches.date?' · '+esc(feat.matches.date):''}</div>`+ml.slice(0,4).map(x=>`<div class="mrow2">${ico('cal')}<b>${esc(x.map)}</b><span>${esc(x.time)}</span></div>`).join(''):'')
    +(others.length?`<div class="sh">আরও টুর্নামেন্ট</div>`+others.slice(0,3).map(tcard).join(''):'')
@@ -192,9 +201,10 @@ function boot(){
 /* ---------- একটি টুর্নামেন্টের পেজ ---------- */
 function tourView(TID,back){
  const B=db.collection('tournaments').doc(TID),KEY='cr_reg_'+TID;
- let T=null,list=[],me=null,RM=null,unRoom=null;
+ let T=null,list=[],me=null,RM=null,unRoom=null,rkp=null;
  try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
- $('#tv').innerHTML=`${back?'<a class="back" href="#tn">← টুর্নামেন্ট</a>':''}<div class="hero">${logoHtml()}<h1 id="tn"></h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="mt"></div><div id="box"></div><div id="sqc" hidden><div class="gh"><span class="tag" id="tg"></span><span class="cnt" id="cnt"></span></div><div class="paper"><i class="tape"></i><div class="grid" id="grid"></div></div></div><div id="mine"></div>`;
+ $('#tv').innerHTML=`${back?'<a class="back" href="#tn">← টুর্নামেন্ট</a>':''}<div class="hero">${logoHtml()}<h1 id="tn"></h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="mt"></div><div id="ex"></div><div id="box"></div><div id="sqc" hidden><div class="gh"><span class="tag" id="tg"></span><span class="cnt" id="cnt"></span></div><div class="paper"><i class="tape"></i><div class="grid" id="grid"></div></div></div><div id="mine"></div>`;
+ $('#ex').onclick=e=>{const b=e.target.closest('[data-rk]');if(b){rkp=b.dataset.rk;$('#ex').innerHTML=extraHtml()}};
  const note=e=>{let n=$('#cerr');if(!n){$('#mt').insertAdjacentHTML('beforebegin','<div class="card ok" id="cerr" style="border-color:var(--no)"></div>');n=$('#cerr')}n.textContent='সংযোগ হয়নি: '+(e.code||e.message)};
  const chans=()=>((T&&T.channels&&T.channels.length)?T.channels:CONFIG.channels).filter(c=>c.u);
 
@@ -208,12 +218,25 @@ function tourView(TID,back){
   m.map((x,i)=>`<div class="mx"><span class="ml">MATCH ${i+1} OF ${m.length}</span><div class="mr"><h3>${esc(x.map)}</h3><div><small>MATCH START TIME</small><strong>${esc(x.time)}</strong></div></div><div class="rm">${((q)=>q&&q.room?`🔓 Room ID: <b>${esc(q.room)}</b> · Password: <b>${esc(q.pass)}</b>`:'🔒 Room ID ও Password রেজিস্টার্ড স্কোয়াড ম্যাচের 10 মিনিট আগে এখানে পাবে।')(RM&&RM.list&&RM.list[i])}</div></div>`).join('')+
   `<div class="mp">${m.map((x,i)=>`<div class="pol"><div class="mi"><i>M${i+1}</i></div><b>${esc(x.map)}</b><span>${esc(x.time)}</span></div>`).join('')}</div></div>`}
 
+ function extraHtml(){
+  let h='';const pz=T.prize||{};
+  if(T.startAt)h+=`<div class="cd"><small>${esc(T.startLabel||'শুরু হতে বাকি')}</small><b data-cd="${T.startAt}">${fmtCd(T.startAt)}</b></div>`;
+  const pr=[['1st',pz.p1],['2nd',pz.p2],['3rd',pz.p3]].filter(x=>x[1]);
+  if(pr.length)h+=`<div class="prize"><div class="pzh"><h2>প্রাইজ মানি</h2><span class="chip">এন্ট্রি ফ্রি</span></div><div class="pz">${pr.map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}৳</b></div>`).join('')}</div></div>`;
+  const R=T.ranks||{},P=[['day','দিন'],['week','সপ্তাহ'],['month','মাস'],['year','বছর']];
+  if(P.some(p=>(R[p[0]]||[]).length)){
+   if(!rkp)rkp=(P.find(p=>(R[p[0]]||[]).length)||P[0])[0];
+   const rows=(R[rkp]||[]).map((id,i)=>{const s=list.find(x=>String(x.n)===String(id));return s?`<div class="rk"><span class="no n${i+1}">${i+1}</span><img src="${esc(s.logo)}" alt=""><b>${esc(s.team)}</b></div>`:''}).join('');
+   h+=`<div class="card"><h2>টপ র‍্যাংক</h2><div class="rkt">${P.map(p=>`<button data-rk="${p[0]}" class="${rkp===p[0]?'on':''}">${p[1]}</button>`).join('')}</div>${rows||'<p class="sub">এখনো সাজানো হয়নি।</p>'}</div>`;
+  }
+  return h;
+ }
  function draw(){
   if(!T)return;
   const MAX=T.slots,box=$('#box');
   if(me&&T.resetAt&&(me.t||0)<T.resetAt){me=null;try{localStorage.removeItem(KEY)}catch(_){}if(unRoom){unRoom();unRoom=null}RM=null;box.dataset.s=''}
   $('#tn').textContent=T.name;$('#tg').textContent=T.name;
-  $('#mt').innerHTML=matchHtml();
+  $('#mt').innerHTML=matchHtml();$('#ex').innerHTML=extraHtml();
   $('#cnt').textContent=(list.length>=MAX?MAX:list.length+'/'+MAX)+' TEAMS';
   $('#sqc').hidden=!(list.length>=MAX||T.showList);
   $('#grid').innerHTML=Array.from({length:MAX},(_,i)=>{const s=list.find(x=>x.n==i+1);return s?`<div class="sq"><i>#${i+1}</i><img src="${esc(s.logo)}" alt=""><b>${esc(s.team)}</b></div>`:`<div class="sq e"><i>#${i+1}</i><b>খালি</b></div>`}).join('');
