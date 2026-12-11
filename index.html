@@ -104,7 +104,7 @@ const db=firebase.firestore(),$=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async b=>hex(await crypto.subtle.digest('SHA-256',typeof b==='string'?new TextEncoder().encode(b):b));
-const VER='v6';
+const VER='v7';
 const fmtCd=ts=>{let d=Math.floor((ts-Date.now())/1000);if(d<=0)return 'শুরু হয়েছে';const D=Math.floor(d/86400);d%=86400;const H=Math.floor(d/3600),M=Math.floor(d%3600/60),S=d%60,p=n=>String(n).padStart(2,'0');return (D?D+' দিন ':'')+p(H)+':'+p(M)+':'+p(S)};
 setInterval(()=>document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=fmtCd(+el.dataset.cd)}),1000);
 const prizeLine=pz=>{pz=pz||{};const a=[['1st',pz.p1],['2nd',pz.p2],['3rd',pz.p3]].filter(x=>x[1]).map(x=>x[0]+' '+esc(x[1])+'৳');return a.length?a.join(' · '):''};
@@ -201,7 +201,7 @@ function boot(){
 /* ---------- একটি টুর্নামেন্টের পেজ ---------- */
 function tourView(TID,back){
  const B=db.collection('tournaments').doc(TID),KEY='cr_reg_'+TID;
- let T=null,list=[],me=null,RM=null,unRoom=null,rkp=null;
+ let T=null,list=[],me=null,RM=null,unRoom=null,rkp=null;const FS={};
  try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
  $('#tv').innerHTML=`${back?'<a class="back" href="#tn">← টুর্নামেন্ট</a>':''}<div class="hero">${logoHtml()}<h1 id="tn"></h1><p class="sub">${esc(CONFIG.by)} অফিসিয়াল Free Fire Tournament · সম্পূর্ণ ফ্রি</p></div><div id="mt"></div><div id="ex"></div><div id="box"></div><div id="sqc" hidden><div class="gh"><span class="tag" id="tg"></span><span class="cnt" id="cnt"></span></div><div class="paper"><i class="tape"></i><div class="grid" id="grid"></div></div></div><div id="mine"></div>`;
  $('#ex').onclick=e=>{const b=e.target.closest('[data-rk]');if(b){rkp=b.dataset.rk;$('#ex').innerHTML=extraHtml()}};
@@ -263,8 +263,11 @@ function tourView(TID,back){
  <p class="sub" style="margin:8px 0 0">Player 5 না থাকলে নাম ও UID দুটোই খালি রাখো।</p>
  <div class="err" id="err" role="alert"></div><button class="full" id="go">রেজিস্ট্রেশন জমা দাও</button></div></form>`}
  function bindForm(){
-  (T.needProof!==false?chans():[]).forEach((_,i)=>{$('#sh'+i).onchange=()=>{const f=$('#sh'+i).files[0],t=$('#th'+i);if(f){t.src=URL.createObjectURL(f);t.style.display='block'}else t.style.display='none'}});
-  $('#logo').onchange=()=>{const f=$('#logo').files[0],p=$('#prev');if(f){p.src=URL.createObjectURL(f);p.style.display='block'}else p.style.display='none'};
+  const ld=async(key,el,th)=>{const f=el.files[0];FS[key]=null;if(!f){if(th)th.style.display='none';return}
+   try{const b=await f.arrayBuffer();FS[key]=new Blob([b],{type:f.type||'image/jpeg'});if(th){th.src=URL.createObjectURL(FS[key]);th.style.display='block'}const e=$('#err');if(e)e.textContent=''}
+   catch(x){const e=$('#err');if(e)e.textContent='ছবিটি পড়া যায়নি। গ্যালারি বা ফাইল থেকে ছবি আবার বেছে নাও।';if(th)th.style.display='none'}};
+  (T.needProof!==false?chans():[]).forEach((_,i)=>{$('#sh'+i).onchange=()=>ld('s'+i,$('#sh'+i),$('#th'+i))});
+  $('#logo').onchange=()=>ld('logo',$('#logo'),$('#prev'));
   $('#f').onsubmit=submit;
  }
  async function share(){
@@ -284,8 +287,8 @@ function tourView(TID,back){
  async function submit(e){
   e.preventDefault();
   const MAX=T.slots,v=id=>$('#'+id).value.trim(),err=m=>{$('#err').textContent=m},btn=$('#go'),NP=T.needProof!==false,CH=NP?chans():[];
-  const team=v('team'),f=$('#logo').files[0],pl=[1,2,3,4,5].map(n=>({n:v('ign'+n),u:v('uid'+n)}));
-  const sf=CH.map((_,i)=>$('#sh'+i).files[0]);
+  const team=v('team'),f=FS.logo,pl=[1,2,3,4,5].map(n=>({n:v('ign'+n),u:v('uid'+n)}));
+  const sf=CH.map((_,i)=>FS['s'+i]);
   if(sf.some(x=>!x||!x.type.startsWith('image/')||x.size>10*1024*1024))return err('প্রতিটি Channel-এর আলাদা Screenshot দাও (প্রতিটি 10 MB-এর কম)।');
   if(!team)return err('Squad / Team Name দাও।');
   if(!f||!f.type.startsWith('image/'))return err('Team Logo-র ছবি দাও।');
