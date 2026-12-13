@@ -15,7 +15,7 @@ h1{font:700 44px/1 Teko,sans-serif;letter-spacing:.04em;margin:8px 0;color:var(-
 h2{font:700 24px/1.2 Teko,sans-serif;color:var(--gold);margin:0 0 8px}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
 label{display:block;margin:10px 0 4px;color:var(--mu);font-size:14px}
-input{width:100%;padding:11px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:#0b1536;color:var(--tx);font:inherit}
+input,select{width:100%;padding:11px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:#0b1536;color:var(--tx);font:inherit}
 input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:var(--gold);color:#1a1300}
 button.g{background:transparent;color:var(--tx);border:1px solid var(--line)}button.sm{padding:6px 12px;font-size:14px}button.d{background:transparent;color:var(--no);border:1px solid var(--no)}
@@ -88,7 +88,7 @@ async function manage(id,keep){
  try{
   const [t,sq,ms]=await Promise.all([B().get(),B().collection('squads').get(),B().collection('members').get()]);
   if(!t.exists){sel=null;return home()}
-  T=t.data();if(!T.matches)T.matches={date:'',list:[]};if(!T.matches.list)T.matches.list=[];RKM=ranksToMap(T.ranks);
+  T=t.data();if(!T.matches)T.matches={date:'',list:[]};if(!T.matches.list)T.matches.list=[];RKM=ranksToMap(T.ranks);PTM=JSON.parse(JSON.stringify(T.points||{}));
   squads=sq.docs.map(d=>({n:+d.id,...d.data()})).sort((a,b)=>a.n-b.n);
   members=ms.docs.map(d=>({n:+d.id,h:d.data().h}));
   rooms=[];if(members.length){const r=await B().collection('rooms').doc(members[0].h).get();if(r.exists)rooms=r.data().list||[]}
@@ -97,15 +97,16 @@ async function manage(id,keep){
  }catch(e){fail(e)}
 }
 function collect(){
+ if(document.querySelector('.pp')){document.querySelectorAll('.pp').forEach(i=>{const n=i.dataset.n,m=+i.dataset.m;(PTM[n]=PTM[n]||[])[m]=i.value===''?null:parseFloat(i.value)})}
  if(document.querySelector('.rk')){document.querySelectorAll('.rk').forEach(i=>{const v=parseInt(i.value,10);RKM[rkp][i.dataset.n]=v>0?v:0})}
- if($('#tn')){T.name=$('#tn').value.trim();T.date=$('#td').value.trim();T.startAt=$('#ts').value?new Date($('#ts').value).getTime():null;T.startLabel=$('#tl').value.trim();T.prize={p1:$('#p1').value.trim(),p2:$('#p2').value.trim(),p3:$('#p3').value.trim()};chs=[0,1,2,3].map(i=>({n:'Channel '+(i+1),u:$('#ch'+i).value.trim()}))}
+ if($('#tn')){T.name=$('#tn').value.trim();T.date=$('#td').value.trim();T.startAt=$('#ts').value?new Date($('#ts').value).getTime():null;T.startLabel=$('#tl').value.trim();T.prize={p1:$('#p1').value.trim(),p2:$('#p2').value.trim(),p3:$('#p3').value.trim(),total:$('#pt').value.trim()};T.type=$('#ty').value;T.pov=$('#pv').value;chs=[0,1,2,3].map(i=>({n:'Channel '+(i+1),u:$('#ch'+i).value.trim()}))}
  if($('#dt')){T.matches.date=$('#dt').value.trim();const n=document.querySelectorAll('.mrow').length;T.matches.list=[];for(let i=0;i<n;i++)T.matches.list.push({map:$('#mp'+i).value.trim(),time:$('#tm'+i).value.trim()})}
  if($('#rm0'))rooms=T.matches.list.map((_,i)=>({room:$('#rm'+i).value.trim(),pass:$('#pw'+i).value.trim()}));
 }
 const roomsList=()=>T.matches.list.map((_,i)=>rooms[i]||{room:'',pass:''});
 function go(x){collect();sec=x;drawM()}
 function drawM(){
- const n=squads.length,secs=[['info','তথ্য'],['match','ম্যাচ'],['room','Room ID'],['sq','স্কোয়াড ('+n+')'],['rank','র‍্যাংক'],['set','অপশন']];
+ const n=squads.length,secs=[['info','তথ্য'],['match','ম্যাচ'],['room','Room ID'],['sq','স্কোয়াড ('+n+')'],['rank','র‍্যাংক'],['pts','পয়েন্ট'],['set','অপশন']];
  app.innerHTML=`<div class="row hd">${tab==='cr'?'<span></span>':'<button class="g sm" onclick="home()">← সব টুর্নামেন্ট</button>'}<button class="g sm" onclick="auth.signOut()">Logout</button></div>
  <h1>${esc(T.name)} ${T.featured?'<span class="star">FEATURED</span>':''}</h1>
  <div class="stats"><div><b>${n}/${T.slots}</b><small>স্কোয়াড</small></div><div><b>${T.matches.list.length}</b><small>ম্যাচ</small></div><div><b class="${T.open?'on':'off'}">${T.open?'চালু':'বন্ধ'}</b><small>রেজিস্ট্রেশন</small></div></div>
@@ -115,7 +116,8 @@ function drawM(){
 }
 function secHtml(){
  if(sec==='rank')return rankHtml();
- if(sec==='info')return `<div class="card"><h2>টুর্নামেন্টের তথ্য</h2><label for="tn">নাম</label><input id="tn" value="${esc(T.name)}" maxlength="40"><label for="td">তারিখ</label><input id="td" value="${esc(T.date)}" maxlength="30"><label>WhatsApp Channel-এর লিংক</label>${chs.map((c,i)=>`<input id="ch${i}" placeholder="Channel ${i+1} লিংক (https://whatsapp.com/channel/...)" value="${esc(c.u)}">`).join('')}<label for="ts">শুরুর সময় (কাউন্টডাউন চলবে)</label><input id="ts" type="datetime-local" value="${T.startAt?toLocalInput(T.startAt):''}"><label for="tl">কাউন্টডাউনের লেখা</label><input id="tl" maxlength="40" placeholder="ম্যাচ শুরু হতে বাকি" value="${esc(T.startLabel||'')}"><label>প্রাইজ মানি (শুধু সংখ্যা, টাকায়)</label><div class="two"><input id="p1" inputmode="numeric" placeholder="1st প্রাইজ" value="${esc((T.prize||{}).p1)}"><input id="p2" inputmode="numeric" placeholder="2nd প্রাইজ" value="${esc((T.prize||{}).p2)}"></div><input id="p3" inputmode="numeric" placeholder="3rd প্রাইজ" value="${esc((T.prize||{}).p3)}"><p class="mu">এন্ট্রি সবসময় ফ্রি, তাই কোনো ফি-র ঘর নেই।</p><div class="row"><button onclick="saveInfo()">সেভ করো</button></div></div>`;
+ if(sec==='pts')return ptsHtml();
+ if(sec==='info')return `<div class="card"><h2>টুর্নামেন্টের তথ্য</h2><label for="tn">নাম</label><input id="tn" value="${esc(T.name)}" maxlength="40"><label for="td">তারিখ</label><input id="td" value="${esc(T.date)}" maxlength="30"><label>WhatsApp Channel-এর লিংক</label>${chs.map((c,i)=>`<input id="ch${i}" placeholder="Channel ${i+1} লিংক (https://whatsapp.com/channel/...)" value="${esc(c.u)}">`).join('')}<label for="ts">শুরুর সময় (কাউন্টডাউন চলবে)</label><input id="ts" type="datetime-local" value="${T.startAt?toLocalInput(T.startAt):''}"><label for="tl">কাউন্টডাউনের লেখা</label><input id="tl" maxlength="40" placeholder="ম্যাচ শুরু হতে বাকি" value="${esc(T.startLabel||'')}"><label>প্রাইজ মানি (শুধু সংখ্যা, টাকায়)</label><div class="two"><input id="p1" inputmode="numeric" placeholder="1st প্রাইজ" value="${esc((T.prize||{}).p1)}"><input id="p2" inputmode="numeric" placeholder="2nd প্রাইজ" value="${esc((T.prize||{}).p2)}"></div><input id="p3" inputmode="numeric" placeholder="3rd প্রাইজ" value="${esc((T.prize||{}).p3)}"><label for="pt">মোট প্রাইজ (ঐচ্ছিক, ফাঁকা রাখলে 1st+2nd+3rd যোগ হবে)</label><input id="pt" inputmode="numeric" value="${esc((T.prize||{}).total)}"><label>ধরন ও POV</label><div class="two"><select id="ty">${['Squad','Duo','Solo'].map(x=>`<option ${(T.type||'Squad')===x?'selected':''}>${x}</option>`).join('')}</select><select id="pv">${['TPP','FPP'].map(x=>`<option ${(T.pov||'TPP')===x?'selected':''}>${x}</option>`).join('')}</select></div><p class="mu">এন্ট্রি সবসময় ফ্রি, তাই কোনো ফি-র ঘর নেই।</p><div class="row"><button onclick="saveInfo()">সেভ করো</button></div></div>`;
  if(sec==='match')return `<datalist id="maps"><option value="Bermuda"><option value="Purgatory"><option value="Kalahari"><option value="Alpine"><option value="NeXTerra"><option value="Solara"></datalist>
  <div class="card"><h2>ম্যাচের তারিখ</h2><input id="dt" placeholder="6 Dec 2026" value="${esc(T.matches.date)}"></div>
  ${T.matches.list.map((x,i)=>`<div class="card mrow"><div class="row hd" style="margin:0"><b>ম্যাচ ${i+1}</b><button class="d sm" onclick="delMatch(${i})">বাদ দাও</button></div><div class="two"><input id="mp${i}" list="maps" placeholder="ম্যাপ" value="${esc(x.map)}"><input id="tm${i}" placeholder="সময় (6:00 PM)" value="${esc(x.time)}"></div></div>`).join('')}
@@ -132,7 +134,7 @@ function addMatch(){collect();T.matches.list.push({map:'',time:''});rooms.push({
 function delMatch(i){collect();T.matches.list.splice(i,1);rooms.splice(i,1);drawM()}
 async function saveInfo(){
  collect();if(T.name.length<2)return alert('নাম দাও।');
- try{await B().update({name:T.name,date:T.date,channels:chs.filter(c=>c.u),startAt:T.startAt,startLabel:T.startLabel||'',prize:T.prize});alert('সেভ হয়েছে।');drawM()}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
+ try{await B().update({name:T.name,date:T.date,channels:chs.filter(c=>c.u),startAt:T.startAt,startLabel:T.startLabel||'',prize:T.prize,type:T.type||'Squad',pov:T.pov||'TPP'});alert('সেভ হয়েছে।');drawM()}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
 }
 async function saveMatches(){
  collect();if(T.matches.list.some(x=>!x.map||!x.time))return alert('প্রতিটি ম্যাচে ম্যাপ ও সময় দাও।');
@@ -240,6 +242,23 @@ async function saveRanks(){
 async function clearRank(){
  if(!confirm('এই সময়ের র‍্যাংক মুছবে?'))return;
  RKM[rkp]={};try{T.ranks=mapToRanks();await B().update({ranks:T.ranks});drawM()}catch(e){alert('হয়নি: '+(e.code||e.message))}
+}
+
+let PTM={};
+function ptsHtml(){
+ const mc=Math.max(1,T.matches.list.length);
+ return `<div class="card"><h2>পয়েন্ট টেবিল</h2><p class="mu">প্রতিটি ম্যাচে টিম কত পয়েন্ট পেল লেখো। মোট নিজে থেকে যোগ হবে, বেশি পয়েন্টের টিম উপরে আসবে। ফাঁকা রাখলে ওই ম্যাচ খেলেনি ধরা হবে। ম্যাচের সংখ্যা বাড়াতে "ম্যাচ" ট্যাবে ম্যাচ যোগ করো।</p>
+ ${squads.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;color:var(--mu);font-weight:400">টিম</th>${Array.from({length:mc},(_,i)=>`<th style="color:var(--mu);font-weight:400">M${i+1}</th>`).join('')}</tr></thead><tbody>${squads.map(q=>`<tr><td style="padding:6px 6px 6px 0;min-width:110px"><div style="display:flex;align-items:center;gap:8px"><img src="${esc(q.logo)}" alt="" style="width:30px;height:30px;border-radius:8px;object-fit:cover"><b>${esc(q.team)}</b></div></td>${Array.from({length:mc},(_,j)=>`<td><input class="pp" data-n="${q.n}" data-m="${j}" type="number" inputmode="decimal" aria-label="${esc(q.team)} M${j+1}" style="width:62px;margin:0;padding:8px" value="${(PTM[q.n]||[])[j]==null?'':PTM[q.n][j]}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="mu">কোনো স্কোয়াড নেই।</p>'}
+ <div class="row"><button onclick="savePts()">সেভ করো</button><button class="d" onclick="clearPts()">সব মুছো</button></div></div>`;
+}
+async function savePts(){
+ collect();const mc=Math.max(1,T.matches.list.length),out={};
+ Object.keys(PTM).forEach(k=>{out[k]=Array.from({length:mc},(_,i)=>{const v=PTM[k][i];return (v==null||isNaN(v))?null:v})});
+ try{await B().update({points:out});T.points=out;alert('পয়েন্ট সেভ হয়েছে, সবার ফোনে দেখাবে।')}catch(e){console.error(e);alert('সেভ হয়নি: '+(e.code||e.message))}
+}
+async function clearPts(){
+ if(!confirm('সব পয়েন্ট মুছবে?'))return;
+ PTM={};try{await B().update({points:{}});T.points={};drawM()}catch(e){alert('হয়নি: '+(e.code||e.message))}
 }
 </script>
 </body>
